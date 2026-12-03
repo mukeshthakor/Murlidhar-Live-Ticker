@@ -1,1 +1,217 @@
 
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Murlidhar Admin Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:950px;margin:auto}
+h1{color:#fbbf24;text-align:center}
+.panel{background:#1e293b;padding:20px;border-radius:14px;margin:16px 0}
+input,select{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:white;font-size:15px}
+button{padding:11px 15px;margin:5px 3px;border:0;border-radius:8px;background:#f59e0b;color:#111;font-weight:bold;cursor:pointer}
+.secondary{background:#64748b;color:white}
+.danger{background:#dc2626;color:white}
+.success{background:#16a34a;color:white}
+.hidden{display:none}
+.msg{margin:12px 0;color:#fbbf24;white-space:pre-wrap}
+.client{background:#0f172a;padding:14px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+.small{color:#cbd5e1;font-size:13px;line-height:1.6}
+a{color:#60a5fa}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>MURLIDHAR LIVE</h1>
+<p style="text-align:center">Client Access Management – Admin Panel</p>
+
+<section class="panel" id="loginPanel">
+<h2>Admin Login</h2>
+<input id="adminUser" placeholder="Admin Username" value="admin">
+<input id="adminPass" type="password" placeholder="Admin Password">
+<button id="loginBtn">LOGIN</button>
+<div class="msg" id="loginMsg"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>નવો ક્લાયન્ટ બનાવો</h2>
+<input id="clientName" placeholder="Client Name">
+<input id="clientLogin" placeholder="Client Login ID">
+<input id="clientPassword" type="password" placeholder="Client Password">
+<input id="matchId" inputmode="numeric" placeholder="CricHeroes Match ID">
+<label>સમયમર્યાદા</label>
+<select id="duration">
+<option value="1">24 કલાક</option>
+<option value="2">48 કલાક</option>
+<option value="7">7 દિવસ</option>
+<option value="15">15 દિવસ</option>
+<option value="30">30 દિવસ</option>
+</select>
+<label>Payment Status</label>
+<select id="payment">
+<option value="unpaid">Unpaid</option>
+<option value="paid">Paid</option>
+</select>
+<button id="createBtn">Create Client</button>
+<div class="msg" id="createMsg"></div>
+<div id="newLink"></div>
+</div>
+
+<div class="panel">
+<h2>ક્લાયન્ટ લિસ્ટ</h2>
+<button id="refreshBtn" class="secondary">Refresh List</button>
+<div class="msg" id="listMsg"></div>
+<div id="clients"></div>
+</div>
+
+<button id="logoutBtn" class="danger">Logout</button>
+</section>
+</div>
+
+<script>
+const API="https://cricticker.tclnc.workers.dev";
+let adminToken=sessionStorage.getItem("murlidhar_admin_token")||"";
+
+function showDashboard(){
+ document.getElementById("loginPanel").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ loadClients();
+}
+async function call(path,method="GET",data=null){
+ const options={
+  method,
+  headers:{
+   "Authorization":"Bearer "+adminToken,
+   "Content-Type":"application/json"
+  }
+ };
+ if(data) options.body=JSON.stringify(data);
+ const response=await fetch(API+path,options);
+ const result=await response.json();
+ if(!response.ok) throw new Error(result.error||"Request failed");
+ return result;
+}
+document.getElementById("loginBtn").onclick=async()=>{
+ const msg=document.getElementById("loginMsg");
+ msg.textContent="Checking...";
+ try{
+  const r=await fetch(API+"/admin/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    username:document.getElementById("adminUser").value.trim(),
+    password:document.getElementById("adminPass").value
+   })
+  });
+  const d=await r.json();
+  if(!r.ok||!d.success) throw new Error(d.error||"Login failed");
+  adminToken=d.token;
+  sessionStorage.setItem("murlidhar_admin_token",adminToken);
+  showDashboard();
+ }catch(e){msg.textContent=e.message;}
+};
+
+document.getElementById("createBtn").onclick=async()=>{
+ const msg=document.getElementById("createMsg");
+ const linkBox=document.getElementById("newLink");
+ msg.textContent="Creating...";
+ linkBox.innerHTML="";
+ try{
+  const d=await call("/admin/clients","POST",{
+   client_name:document.getElementById("clientName").value.trim(),
+   login_id:document.getElementById("clientLogin").value.trim(),
+   password:document.getElementById("clientPassword").value,
+   match_id:document.getElementById("matchId").value.trim(),
+   duration_days:Number(document.getElementById("duration").value),
+   payment_status:document.getElementById("payment").value
+  });
+  msg.textContent="Client created successfully.";
+  linkBox.innerHTML=
+   "<p><b>Client Ticker Link:</b></p><p><a target='_blank' rel='noopener' href='"+d.ticker_link+"'>Open Client Link</a></p>"+
+   "<button id='copyLink'>Copy Client Link</button>"+
+   "<p class='small'>Login ID અને Password ક્લાયન્ટને અલગથી આપો.</p>";
+  document.getElementById("copyLink").onclick=async()=>{
+   await navigator.clipboard.writeText(d.ticker_link);
+   msg.textContent="Client link copied.";
+  };
+  document.getElementById("clientName").value="";
+  document.getElementById("clientLogin").value="";
+  document.getElementById("clientPassword").value="";
+  document.getElementById("matchId").value="";
+  loadClients();
+ }catch(e){msg.textContent=e.message;}
+};
+
+async function action(id,act,extra={}){
+ try{
+  await call("/admin/client/action","POST",{id,action:act,...extra});
+  loadClients();
+ }catch(e){alert(e.message);}
+}
+async function loadClients(){
+ const box=document.getElementById("clients");
+ document.getElementById("listMsg").textContent="Loading...";
+ try{
+  const d=await call("/admin/clients");
+  box.innerHTML="";
+  if(!d.clients.length){box.textContent="હજુ કોઈ ક્લાયન્ટ નથી."; }
+  d.clients.forEach(c=>{
+   const el=document.createElement("div");
+   el.className="client";
+   const title=document.createElement("b");
+   title.textContent=c.client_name+" (ID: "+c.id+")";
+   const info=document.createElement("p");
+   info.className="small";
+   info.textContent="Login: "+c.login_id+
+    " | Match: "+c.match_id+
+    " | Status: "+c.status+
+    " | Payment: "+c.payment_status+
+    " | Expiry: "+c.expires_at;
+   el.append(title,info);
+   const disable=document.createElement("button");
+   disable.textContent="Disable";
+   disable.className="danger";
+   disable.onclick=()=>action(c.id,"disable");
+   const enable=document.createElement("button");
+   enable.textContent="Reactivate";
+   enable.className="success";
+   enable.onclick=()=>action(c.id,"reactivate");
+   const paid=document.createElement("button");
+   paid.textContent="Mark Paid";
+   paid.onclick=()=>action(c.id,"payment",{payment_status:"paid"});
+   const unpaid=document.createElement("button");
+   unpaid.textContent="Mark Unpaid";
+   unpaid.className="secondary";
+   unpaid.onclick=()=>action(c.id,"payment",{payment_status:"unpaid"});
+   const extend=document.createElement("select");
+   [1,2,7,15,30].forEach(n=>{
+    const o=document.createElement("option");
+    o.value=n;o.textContent=n+" દિવસ વધારો";
+    extend.appendChild(o);
+   });
+   const extendBtn=document.createElement("button");
+   extendBtn.textContent="Extend";
+   extendBtn.onclick=()=>action(c.id,"extend",{days:Number(extend.value)});
+   el.append(disable,enable,paid,unpaid,extend,extendBtn);
+   box.appendChild(el);
+  });
+  document.getElementById("listMsg").textContent="Total Clients: "+d.clients.length;
+ }catch(e){
+  document.getElementById("listMsg").textContent=e.message;
+ }
+}
+document.getElementById("refreshBtn").onclick=loadClients;
+document.getElementById("logoutBtn").onclick=()=>{
+ sessionStorage.removeItem("murlidhar_admin_token");
+ adminToken="";
+ location.reload();
+};
+if(adminToken) showDashboard();
+</script>
+</body>
+</html>
+
