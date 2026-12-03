@@ -280,6 +280,22 @@ body.theme-2023.prov-streamlabs, body.theme-2023.prov-prism{--barH:112px;}
   var isLocal = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
   var apiBase = q.get("api") || (isLocal ? "/api/" : DEFAULT_API);
   if (apiBase.slice(-1) !== "/") apiBase += "/";
+  // Client session authentication; legacy public ticker links remain unchanged.
+  var clientAccess = q.get("access");
+  var clientSession = sessionStorage.getItem("murlidhar_client_token");
+  function clientLoginUrl(){
+    return "./login.html?access=" + encodeURIComponent(clientAccess || "");
+  }
+  if (clientAccess && !clientSession) {
+    location.replace(clientLoginUrl());
+    return;
+  }
+  function apiFetch(url, options){
+    options = options || {};
+    options.headers = Object.assign({}, options.headers || {});
+    if (clientAccess) options.headers.Authorization = "Bearer " + clientSession;
+    return fetch(url, options);
+  }
   document.body.classList.add("theme-"+theme);
 
   // ?provider=streamlabs|prism -> compact type + abbreviate long names
@@ -495,7 +511,7 @@ body.theme-2023.prov-streamlabs, body.theme-2023.prov-prism{--barH:112px;}
     bar.classList.remove("show");
     var ms=d.match_summary||{};
     var resultText = ms.ticker_summary || ms.summary || "";
-    fetch(apiBase+"sc/"+encodeURIComponent(matchId),{cache:"no-store"})
+    apiFetch(apiBase+"sc/"+encodeURIComponent(matchId),{cache:"no-store"})
       .then(function(r){ return r.json(); })
       .then(function(j){ if (j&&j.status&&j.data) renderScorecard(j.data, resultText); })
       .catch(function(){});
@@ -718,7 +734,7 @@ body.theme-2023.prov-streamlabs, body.theme-2023.prov-prism{--barH:112px;}
     return reason;
   }
   function getJson(path){
-    return fetch(apiBase+path,{cache:"no-store"})
+    return apiFetch(apiBase+path,{cache:"no-store"})
       .then(function(r){ return r.json(); })
       .then(function(j){ return (j&&j.status&&j.data)? j.data : null; })
       .catch(function(){ return null; });
@@ -769,7 +785,7 @@ body.theme-2023.prov-streamlabs, body.theme-2023.prov-prism{--barH:112px;}
   }
 
   function tick(){
-    fetch(apiBase+encodeURIComponent(matchId),{cache:"no-store"})
+    apiFetch(apiBase+encodeURIComponent(matchId),{cache:"no-store"})
       .then(function(r){ return r.json(); })
       .then(function(j){
         // No scorecard yet (camera runs before scoring starts): friendly
