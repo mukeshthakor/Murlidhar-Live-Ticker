@@ -1,1 +1,58 @@
 
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murlidhar Client Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101827;color:white;font-family:Arial,sans-serif;padding:20px}
+.panel{width:100%;max-width:390px;background:#1e293b;padding:28px;border-radius:18px;box-shadow:0 15px 40px #0006}
+h2{text-align:center;margin-top:0;color:#fbbf24}
+p{text-align:center;color:#cbd5e1;font-size:14px}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #475569;border-radius:9px;background:#0f172a;color:white;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#f59e0b;color:#111827;font-weight:bold;font-size:16px;margin-top:12px;cursor:pointer}
+#msg{margin-top:16px;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="panel">
+<h2>MURLIDHAR LIVE</h2>
+<p>Client Login System</p>
+<input id="login" placeholder="Login ID" autocomplete="username">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<button id="submit">LOGIN</button>
+<div id="msg"></div>
+</div>
+<script>
+const WORKER="https://cricticker.tclnc.workers.dev";
+const params=new URLSearchParams(location.search);
+const access=params.get("access");
+const msg=document.getElementById("msg");
+
+document.getElementById("submit").onclick=async()=>{
+  const login_id=document.getElementById("login").value.trim();
+  const password=document.getElementById("password").value;
+  if(!access){msg.textContent="Invalid client link. Contact Admin.";return;}
+  if(!login_id||!password){msg.textContent="Login ID અને Password લખો.";return;}
+  msg.textContent="Please wait...";
+  try{
+    const res=await fetch(WORKER+"/client/login",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({access,login_id,password})
+    });
+    const data=await res.json();
+    if(!res.ok||!data.success)throw new Error(data.error||"Login failed");
+    sessionStorage.setItem("murlidhar_client_token",data.token);
+    sessionStorage.setItem("murlidhar_match_id",data.match_id);
+    location.href="./ticker.html?id="+encodeURIComponent(data.match_id)+"&access="+encodeURIComponent(access);
+  }catch(e){
+    msg.textContent=e.message||"Login failed";
+  }
+};
+</script>
+</body>
+</html>
+
