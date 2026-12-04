@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Murlidhar Tournament Ticker</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,sans-serif}
+#tickerFrame{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent}
+#panel{position:fixed;z-index:10;left:50%;top:24px;transform:translateX(-50%);width:min(520px,calc(100% - 28px));padding:22px;background:#101d33;color:#fff;border:1px solid #00c9ef;border-radius:16px;box-shadow:0 12px 35px #0008}
+h2{margin:0 0 8px;font-size:23px}
+p{margin:0 0 16px;color:#c5d5e8;line-height:1.5;font-size:14px}
+label{display:block;margin-bottom:7px;font-size:14px;font-weight:bold}
+input{width:100%;height:48px;border:1px solid #8ba4bf;border-radius:9px;padding:0 13px;font-size:18px;background:#fff;color:#111}
+button{height:46px;border:0;border-radius:9px;padding:0 18px;background:#00c9ef;color:#07172c;font-size:16px;font-weight:bold;cursor:pointer}
+#load{width:100%;margin-top:12px}
+#error{min-height:20px;margin-top:9px;color:#ffd36a;font-size:13px}
+#change{display:none;position:fixed;z-index:20;top:10px;right:10px;height:34px;padding:0 12px;font-size:13px;background:#10233d;color:#fff;border:1px solid #00c9ef;opacity:.18}
+#change:hover{opacity:1}
+</style>
+</head>
+<body>
+<iframe id="tickerFrame" title="Live cricket ticker" allow="autoplay"></iframe>
+<div id="panel">
+  <h2>Murlidhar Tournament Ticker</h2>
+  <p>Tournament ID: <b id="tournamentLabel">—</b><br>હાલમાં Live હોય તે મેચનો Match ID અહીં નાખો.</p>
+  <label for="matchId">Live Match ID</label>
+  <input id="matchId" inputmode="numeric" autocomplete="off" placeholder="ઉદાહરણ: 28686106">
+  <button id="load">મેચ Ticker માં બતાવો</button>
+  <div id="error"></div>
+</div>
+<button id="change" type="button">મેચ બદલો</button>
+<script>
+(function(){
+  const q=new URLSearchParams(location.search);
+  const tournamentId=q.get("tournament_id")||"";
+  const session=q.get("session")||"";
+  const theme=q.get("theme")||"classic";
+  const provider=q.get("provider")||"";
+  const bg=q.get("bg")||"";
+  const frame=document.getElementById("tickerFrame");
+  const panel=document.getElementById("panel");
+  const input=document.getElementById("matchId");
+  const error=document.getElementById("error");
+  const change=document.getElementById("change");
+  const storageKey="murlidhar_tournament_match_"+tournamentId;
+
+  document.getElementById("tournamentLabel").textContent=tournamentId||"મળ્યો નથી";
+  function tickerUrl(id){
+    const params=new URLSearchParams({id:id,theme:theme});
+    if(session)params.set("session",session);
+    if(provider)params.set("provider",provider);
+    if(bg)params.set("bg",bg);
+    return "ticker.html?"+params.toString();
+  }
+  function showMatch(id){
+    id=String(id||"").trim();
+    if(!/^\d{5,}$/.test(id)){
+      error.textContent="કૃપા કરીને સાચો Match ID નાખો.";
+      return;
+    }
+    localStorage.setItem(storageKey,id);
+    frame.src=tickerUrl(id);
+    panel.style.display="none";
+    change.style.display="block";
+    error.textContent="";
+  }
+  document.getElementById("load").addEventListener("click",()=>showMatch(input.value));
+  input.addEventListener("keydown",e=>{if(e.key==="Enter")showMatch(input.value)});
+  change.addEventListener("click",()=>{
+    input.value=localStorage.getItem(storageKey)||"";
+    panel.style.display="block";
+    change.style.display="none";
+    frame.src="about:blank";
+  });
+  const saved=localStorage.getItem(storageKey);
+  if(saved){input.value=saved;showMatch(saved)}
+})();
+</script>
+</body>
+</html>
