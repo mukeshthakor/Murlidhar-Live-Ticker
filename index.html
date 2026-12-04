@@ -84,7 +84,7 @@ button{
 <p class="sub">Ticker Selection Panel</p>
 
 <label>Match ID</label>
-<input id="id" type="text" readonly>
+<input id="id" type="text" inputmode="numeric" placeholder="અહીં નવો Match ID લખો">
 
 <label>Ticker Design પસંદ કરો</label>
 <select id="theme">
@@ -118,7 +118,7 @@ button{
 
 const params=new URLSearchParams(location.search);
 const access=params.get("access");
-const matchId=params.get("id") ||
+const initialMatchId=params.get("id") ||
  sessionStorage.getItem("murlidhar_match_id") || "";
 
 const clientToken=sessionStorage.getItem("murlidhar_client_token");
@@ -128,13 +128,14 @@ if(access && !clientToken){
  return;
 }
 
-if(!matchId){
+if(!initialMatchId){
  document.querySelector(".sub").textContent="Match ID મળ્યો નથી. Admin નો સંપર્ક કરો.";
  document.getElementById("open").disabled=true;
  return;
 }
 
-document.getElementById("id").value=matchId;
+const idInput=document.getElementById("id");
+idInput.value=initialMatchId;
 
 const theme=document.getElementById("theme");
 const provider=document.getElementById("provider");
@@ -143,6 +144,7 @@ const bgRow=document.getElementById("bgRow");
 const urlBox=document.getElementById("url");
 
 function buildLink(){
+ const matchId=idInput.value.trim();
  let u="ticker.html?id="+encodeURIComponent(matchId);
 
  if(theme.value!=="classic"){
@@ -167,8 +169,12 @@ function buildLink(){
 function update(){
  bgRow.style.display=theme.value==="dark"?"block":"none";
  urlBox.textContent=buildLink();
+ document.getElementById("open").disabled=!idInput.value.trim();
+ document.getElementById("copy").disabled=!idInput.value.trim();
+ sessionStorage.setItem("murlidhar_match_id",idInput.value.trim());
 }
 
+idInput.addEventListener("input",update);
 theme.addEventListener("change",update);
 provider.addEventListener("change",update);
 bg.addEventListener("input",update);
