@@ -20,7 +20,7 @@ button{width:100%;padding:14px;border:0;border-radius:9px;background:#f59e0b;col
 <div class="panel">
 <h2>MURLIDHAR LIVE</h2>
 <p>Client Login System</p>
-<input id="login" placeholder="Login ID" autocomplete="username">
+<input id="login" type="tel" inputmode="numeric" placeholder="Mobile Number" autocomplete="username">
 <input id="password" type="password" placeholder="Password" autocomplete="current-password">
 <button id="submit">LOGIN</button>
 <div id="msg"></div>
@@ -41,7 +41,7 @@ document.getElementById("submit").onclick=async()=>{
     return;
   }
   if(!login_id||!password){
-    msg.textContent="Login ID અને Password લખો.";
+    msg.textContent="મોબાઇલ નંબર અને Password લખો.";
     return;
   }
 
