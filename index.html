@@ -93,7 +93,10 @@ function buildLink(){
 }
 function update(){
  bgRow.style.display=theme.value==="dark"?"block":"none";
- const valid=/^\d+$/.test(idInput.value.trim())&&idInput.value.trim()!=="0";
+ singleRow.style.display=mode.value==="single"?"block":"none";
+ tournamentRow.style.display=mode.value==="tournament"?"block":"none";
+ const value=mode.value==="tournament"?tournamentInput.value.trim():idInput.value.trim();
+ const valid=/^\d+$/.test(value)&&value!=="0";
  document.getElementById("open").disabled=!valid||busy;
  document.getElementById("copy").disabled=!valid||busy;
  document.getElementById("save").disabled=!valid||busy;
@@ -120,20 +123,25 @@ async function loadClient(){
  }
 }
 document.getElementById("save").onclick=async()=>{
+ const selectedMode=mode.value;
  const match_id=idInput.value.trim();
- if(!/^\d+$/.test(match_id)||match_id==="0"){status.textContent="યોગ્ય Numeric Match ID લખો.";return;}
- busy=true;update();status.textContent="Match ID સેવ થઈ રહ્યો છે...";
+ const tournament_id=tournamentInput.value.trim();
+ const value=selectedMode==="tournament"?tournament_id:match_id;
+ if(!/^\d+$/.test(value)||value==="0"){status.textContent=selectedMode==="tournament"?"યોગ્ય Numeric Tournament ID લખો.":"યોગ્ય Numeric Match ID લખો.";return;}
+ busy=true;update();status.textContent="Settings સેવ થઈ રહ્યા છે...";
  try{
-  const r=await fetch(WORKER+"/client/match",{method:"POST",headers,body:JSON.stringify({match_id})});
+  const r=await fetch(WORKER+"/client/settings",{method:"POST",headers,body:JSON.stringify({mode:selectedMode,match_id,tournament_id})});
   const d=await r.json();
   if(!r.ok||!d.success)throw new Error(d.error||"Save failed");
-  savedMatchId=match_id;
-  sessionStorage.setItem("murlidhar_match_id",match_id);
-  status.textContent="Match ID સફળતાપૂર્વક સેવ થયો.";
+  savedMode=selectedMode;savedMatchId=match_id;savedTournamentId=tournament_id;
+  if(selectedMode==="single")sessionStorage.setItem("murlidhar_match_id",match_id);
+  status.textContent="Settings સફળતાપૂર્વક સેવ થયા.";
  }catch(e){status.textContent=e.message;}
  busy=false;update();
 };
 idInput.addEventListener("input",update);
+tournamentInput.addEventListener("input",update);
+mode.addEventListener("change",update);
 tournamentInput.addEventListener("input",update);
 mode.addEventListener("change",update);
 theme.addEventListener("change",update);
