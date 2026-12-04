@@ -24,8 +24,20 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="panel">
 <h2>MURLIDHAR LIVE TICKER</h2>
 <p class="sub" id="welcome">Ticker Selection Panel</p>
+<label>Ticker Mode પસંદ કરો</label>
+<select id="mode">
+<option value="single">Single Match</option>
+<option value="tournament">Tournament Auto</option>
+</select>
+<div id="singleRow">
 <label>Match ID</label>
 <input id="id" type="text" inputmode="numeric" placeholder="અહીં Match ID લખો">
+</div>
+<div id="tournamentRow" style="display:none">
+<label>Tournament ID</label>
+<input id="tournamentId" type="text" inputmode="numeric" placeholder="અહીં Tournament ID લખો">
+<p class="sub">Tournament Mode માટે Tournament ID દાખલ કરો.</p>
+</div>
 <label>Ticker Design પસંદ કરો</label>
 <select id="theme">
 <option value="classic">Classic - White Broadcast</option>
@@ -42,7 +54,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <option value="streamlabs">Streamlabs</option>
 <option value="prism">PRISM Live Studio</option>
 </select>
-<button id="save">SAVE MATCH ID</button>
+<button id="save">SAVE SETTINGS</button>
 <button id="open">OPEN TICKER</button>
 <button id="copy" class="secondary">COPY TICKER LINK</button>
 <div id="url"></div>
@@ -56,6 +68,12 @@ const token=sessionStorage.getItem("murlidhar_client_token");
 if(!token){location.replace("./login.html");return;}
 const headers={"Content-Type":"application/json","Authorization":"Bearer "+token};
 const idInput=document.getElementById("id");
+const mode=document.getElementById("mode");
+const tournamentInput=document.getElementById("tournamentId");
+const singleRow=document.getElementById("singleRow");
+const tournamentRow=document.getElementById("tournamentRow");
+let savedTournamentId="";
+let savedMode="single";
 const theme=document.getElementById("theme");
 const provider=document.getElementById("provider");
 const bg=document.getElementById("bg");
@@ -66,7 +84,7 @@ let savedMatchId="";
 let busy=false;
 function buildLink(){
  const matchId=idInput.value.trim();
- let u="ticker.html?id="+encodeURIComponent(matchId);
+ let u=(mode.value==="tournament"?"tournament.html?tournament_id="+encodeURIComponent(tournamentInput.value.trim()):"ticker.html?id="+encodeURIComponent(matchId));
  if(theme.value!=="classic")u+="&theme="+encodeURIComponent(theme.value);
  if(theme.value==="dark")u+="&bg="+encodeURIComponent(bg.value.replace("#",""));
  if(provider.value)u+="&provider="+encodeURIComponent(provider.value);
@@ -89,6 +107,10 @@ async function loadClient(){
   if(!r.ok||!d.success)throw new Error(d.error||"Login ફરી કરો");
   savedMatchId=String(d.match_id||"");
   idInput.value=savedMatchId==="0"?"":savedMatchId;
+  savedTournamentId=String(d.tournament_id||"");
+  tournamentInput.value=savedTournamentId;
+  savedMode=String(d.mode||"single");
+  mode.value=savedMode;
   document.getElementById("welcome").textContent="Welcome, "+d.client_name;
   status.textContent="તમારો Match ID અહીં સેટ કરો અને Save કરો.";
   update();
@@ -112,15 +134,17 @@ document.getElementById("save").onclick=async()=>{
  busy=false;update();
 };
 idInput.addEventListener("input",update);
+tournamentInput.addEventListener("input",update);
+mode.addEventListener("change",update);
 theme.addEventListener("change",update);
 provider.addEventListener("change",update);
 bg.addEventListener("input",update);
 document.getElementById("open").onclick=()=>{
- if(idInput.value.trim()!==savedMatchId){status.textContent="પહેલા SAVE MATCH ID દબાવો.";return;}
+ if(mode.value!==savedMode||(mode.value==="single"?idInput.value.trim()!==savedMatchId:tournamentInput.value.trim()!==savedTournamentId)){status.textContent="પહેલા SAVE SETTINGS દબાવો.";return;}
  window.open(buildLink(),"_blank");
 };
 document.getElementById("copy").onclick=async()=>{
- if(idInput.value.trim()!==savedMatchId){status.textContent="પહેલા SAVE MATCH ID દબાવો.";return;}
+ if(mode.value!==savedMode||(mode.value==="single"?idInput.value.trim()!==savedMatchId:tournamentInput.value.trim()!==savedTournamentId)){status.textContent="પહેલા SAVE SETTINGS દબાવો.";return;}
  try{
   await navigator.clipboard.writeText(buildLink());
   document.getElementById("copy").textContent="LINK COPIED";
