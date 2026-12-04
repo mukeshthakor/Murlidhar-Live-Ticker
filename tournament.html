@@ -14,6 +14,7 @@ p{margin:0 0 16px;color:#c5d5e8;line-height:1.5;font-size:14px}
 label{display:block;margin-bottom:7px;font-size:14px;font-weight:bold}
 input{width:100%;height:48px;border:1px solid #8ba4bf;border-radius:9px;padding:0 13px;font-size:18px;background:#fff;color:#111}
 button{height:46px;border:0;border-radius:9px;padding:0 18px;background:#00c9ef;color:#07172c;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
 #load{width:100%;margin-top:12px}
 #error{min-height:20px;margin-top:9px;color:#ffd36a;font-size:13px}
 #change{display:none;position:fixed;z-index:20;top:10px;right:10px;height:34px;padding:0 12px;font-size:13px;background:#10233d;color:#fff;border:1px solid #00c9ef;opacity:.18}
@@ -24,7 +25,7 @@ button{height:46px;border:0;border-radius:9px;padding:0 18px;background:#00c9ef;
 <iframe id="tickerFrame" title="Live cricket ticker" allow="autoplay"></iframe>
 <div id="panel">
   <h2>Murlidhar Tournament Ticker</h2>
-  <p>Tournament ID: <b id="tournamentLabel">—</b><br>હાલમાં Live હોય તે મેચનો Match ID અહીં નાખો.</p>
+  <p>Tournament ID: <b id="tournamentLabel">—</b><br>Live મેચનો Match ID અહીં નાખો.</p>
   <label for="matchId">Live Match ID</label>
   <input id="matchId" inputmode="numeric" autocomplete="off" placeholder="ઉદાહરણ: 28686106">
   <button id="load">મેચ Ticker માં બતાવો</button>
@@ -33,6 +34,7 @@ button{height:46px;border:0;border-radius:9px;padding:0 18px;background:#00c9ef;
 <button id="change" type="button">મેચ બદલો</button>
 <script>
 (function(){
+  const WORKER="https://still-mountain-eabafalling-sky-16a1-murlidhar-live-score.vcosardarpura.workers.dev";
   const q=new URLSearchParams(location.search);
   const tournamentId=q.get("tournament_id")||"";
   const session=q.get("session")||"";
@@ -43,6 +45,7 @@ button{height:46px;border:0;border-radius:9px;padding:0 18px;background:#00c9ef;
   const panel=document.getElementById("panel");
   const input=document.getElementById("matchId");
   const error=document.getElementById("error");
+  const loadButton=document.getElementById("load");
   const change=document.getElementById("change");
   const storageKey="murlidhar_tournament_match_"+tournamentId;
 
@@ -54,19 +57,42 @@ button{height:46px;border:0;border-radius:9px;padding:0 18px;background:#00c9ef;
     if(bg)params.set("bg",bg);
     return "ticker.html?"+params.toString();
   }
-  function showMatch(id){
+  async function showMatch(id){
     id=String(id||"").trim();
     if(!/^\d{5,}$/.test(id)){
       error.textContent="કૃપા કરીને સાચો Match ID નાખો.";
       return;
     }
-    localStorage.setItem(storageKey,id);
-    frame.src=tickerUrl(id);
-    panel.style.display="none";
-    change.style.display="block";
-    error.textContent="";
+    if(!tournamentId||!/^\d+$/.test(tournamentId)){
+      error.textContent="Tournament ID યોગ્ય નથી. Client Panel માંથી ફરી OPEN TICKER કરો.";
+      return;
+    }
+    if(!session){
+      error.textContent="Login session મળ્યું નથી. Client Panel માંથી ફરી OPEN TICKER કરો.";
+      return;
+    }
+    loadButton.disabled=true;
+    error.textContent="Match Account માં સેવ થઈ રહ્યો છે...";
+    try{
+      const response=await fetch(WORKER+"/client/settings",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+session},
+        body:JSON.stringify({mode:"tournament",tournament_id:tournamentId,match_id:id})
+      });
+      const result=await response.json();
+      if(!response.ok||!result.success)throw new Error(result.error||"Match ID સેવ થઈ શક્યો નથી.");
+      localStorage.setItem(storageKey,id);
+      frame.src=tickerUrl(id);
+      panel.style.display="none";
+      change.style.display="block";
+      error.textContent="";
+    }catch(e){
+      error.textContent=e.message||"સેવ કરવામાં ભૂલ આવી.";
+    }finally{
+      loadButton.disabled=false;
+    }
   }
-  document.getElementById("load").addEventListener("click",()=>showMatch(input.value));
+  loadButton.addEventListener("click",()=>showMatch(input.value));
   input.addEventListener("keydown",e=>{if(e.key==="Enter")showMatch(input.value)});
   change.addEventListener("click",()=>{
     input.value=localStorage.getItem(storageKey)||"";
@@ -75,7 +101,7 @@ button{height:46px;border:0;border-radius:9px;padding:0 18px;background:#00c9ef;
     frame.src="about:blank";
   });
   const saved=localStorage.getItem(storageKey);
-  if(saved){input.value=saved;showMatch(saved)}
+  if(saved)input.value=saved;
 })();
 </script>
 </body>
