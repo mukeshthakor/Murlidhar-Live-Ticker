@@ -40,7 +40,7 @@ a{color:#60a5fa}
 <div class="panel">
 <h2>નવો ક્લાયન્ટ બનાવો</h2>
 <input id="clientName" placeholder="Client Name">
-<input id="clientLogin" placeholder="Client Login ID">
+<input id="clientLogin" type="tel" inputmode="numeric" placeholder="Client Mobile Number">
 <input id="clientPassword" type="password" placeholder="Client Password">
 <!-- Match ID હવે ક્લાયન્ટ પોતાના Client Panel માં સેટ કરશે. -->
 <label>સમયમર્યાદા</label>
@@ -134,7 +134,7 @@ document.getElementById("createBtn").onclick=async()=>{
   linkBox.innerHTML=
    "<p><b>Client Ticker Link:</b></p><p><a target='_blank' rel='noopener' href='"+d.ticker_link+"'>Open Client Link</a></p>"+
    "<button id='copyLink'>Copy Client Link</button>"+
-   "<p class='small'>Login ID અને Password ક્લાયન્ટને અલગથી આપો.</p>";
+   "<p class='small'>Mobile Number અને Password ક્લાયન્ટને અલગથી આપો.</p>";
   document.getElementById("copyLink").onclick=async()=>{
    await navigator.clipboard.writeText(d.ticker_link);
    msg.textContent="Client link copied.";
@@ -163,7 +163,7 @@ async function loadClients(){
    const el=document.createElement("div");
    el.className="client";
    const title=document.createElement("b");
-   title.textContent=c.client_name+" (ID: "+c.id+")";
+   title.textContent=c.client_name;
    const info=document.createElement("p");
    info.className="small";
    info.textContent="Login: "+c.login_id+
