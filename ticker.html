@@ -280,20 +280,21 @@ body.theme-2023.prov-streamlabs, body.theme-2023.prov-prism{--barH:112px;}
   var isLocal = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
   var apiBase = q.get("api") || (isLocal ? "/api/" : DEFAULT_API);
   if (apiBase.slice(-1) !== "/") apiBase += "/";
-  // Client session authentication; legacy public ticker links remain unchanged.
+  // Shared client login token is carried in the ticker URL for OBS browser sources.
+  // Legacy per-client access links remain supported.
   var clientAccess = q.get("access");
-  var clientSession = sessionStorage.getItem("murlidhar_client_token");
+  var clientSession = q.get("session") || sessionStorage.getItem("murlidhar_client_token");
   function clientLoginUrl(){
-    return "./login.html?access=" + encodeURIComponent(clientAccess || "");
+    return "./login.html";
   }
-  if (clientAccess && !clientSession) {
+  if ((clientAccess || q.get("session")) && !clientSession) {
     location.replace(clientLoginUrl());
     return;
   }
   function apiFetch(url, options){
     options = options || {};
     options.headers = Object.assign({}, options.headers || {});
-    if (clientAccess) options.headers.Authorization = "Bearer " + clientSession;
+    if (clientSession) options.headers.Authorization = "Bearer " + clientSession;
     return fetch(url, options);
   }
   document.body.classList.add("theme-"+theme);
