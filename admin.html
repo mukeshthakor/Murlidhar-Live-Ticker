@@ -42,7 +42,7 @@ a{color:#60a5fa}
 <input id="clientName" placeholder="Client Name">
 <input id="clientLogin" placeholder="Client Login ID">
 <input id="clientPassword" type="password" placeholder="Client Password">
-<input id="matchId" inputmode="numeric" placeholder="CricHeroes Match ID">
+<!-- Match ID હવે ક્લાયન્ટ પોતાના Client Panel માં સેટ કરશે. -->
 <label>સમયમર્યાદા</label>
 <select id="duration">
 <option value="1">24 કલાક</option>
@@ -125,7 +125,8 @@ document.getElementById("createBtn").onclick=async()=>{
    client_name:document.getElementById("clientName").value.trim(),
    login_id:document.getElementById("clientLogin").value.trim(),
    password:document.getElementById("clientPassword").value,
-   match_id:document.getElementById("matchId").value.trim(),
+      match_id:"0", // actual Match ID ક્લાયન્ટ Client Panel માં દાખલ કરશે
+
    duration_days:Number(document.getElementById("duration").value),
    payment_status:document.getElementById("payment").value
   });
@@ -141,7 +142,6 @@ document.getElementById("createBtn").onclick=async()=>{
   document.getElementById("clientName").value="";
   document.getElementById("clientLogin").value="";
   document.getElementById("clientPassword").value="";
-  document.getElementById("matchId").value="";
   loadClients();
  }catch(e){msg.textContent=e.message;}
 };
@@ -167,7 +167,6 @@ async function loadClients(){
    const info=document.createElement("p");
    info.className="small";
    info.textContent="Login: "+c.login_id+
-    " | Match: "+c.match_id+
     " | Status: "+c.status+
     " | Payment: "+c.payment_status+
     " | Expiry: "+c.expires_at;
