@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="gu">
 <head>
@@ -25,50 +24,29 @@ button{width:100%;padding:14px;border:0;border-radius:9px;background:#f59e0b;col
 <button id="submit">LOGIN</button>
 <div id="msg"></div>
 </div>
-
 <script>
 const WORKER="https://still-mountain-eabafalling-sky-16a1-murlidhar-live-score.vcosardarpura.workers.dev";
-const params=new URLSearchParams(location.search);
-const access=params.get("access");
 const msg=document.getElementById("msg");
-
 document.getElementById("submit").onclick=async()=>{
   const login_id=document.getElementById("login").value.trim();
   const password=document.getElementById("password").value;
-
-  if(!access){
-    msg.textContent="Invalid client link. Contact Admin.";
-    return;
-  }
-  if(!login_id||!password){
-    msg.textContent="મોબાઇલ નંબર અને Password લખો.";
-    return;
-  }
-
+  if(!login_id||!password){msg.textContent="મોબાઇલ નંબર અને Password લખો.";return;}
   msg.textContent="Please wait...";
-
+  document.getElementById("submit").disabled=true;
   try{
     const res=await fetch(WORKER+"/client/login",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({access,login_id,password})
+      body:JSON.stringify({login_id,password})
     });
-
     const data=await res.json();
-
-    if(!res.ok||!data.success){
-      throw new Error(data.error||"Login failed");
-    }
-
+    if(!res.ok||!data.success)throw new Error(data.error||"Login failed");
     sessionStorage.setItem("murlidhar_client_token",data.token);
-    sessionStorage.setItem("murlidhar_match_id",data.match_id);
-
-    location.href="./index.html?id="+
-      encodeURIComponent(data.match_id)+
-      "&access="+encodeURIComponent(access);
-
+    sessionStorage.setItem("murlidhar_match_id",data.match_id||"");
+    location.href="./index.html";
   }catch(e){
     msg.textContent=e.message||"Login failed";
+    document.getElementById("submit").disabled=false;
   }
 };
 </script>
