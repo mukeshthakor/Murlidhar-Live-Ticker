@@ -1,200 +1,132 @@
-
 <!doctype html>
 <html lang="gu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Murlidhar Live Ticker Selection</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- padding:20px;
- min-height:100vh;
- background:#0d1728;
- color:#fff;
- font-family:Arial,sans-serif;
-}
-.panel{
- max-width:520px;
- margin:25px auto;
- padding:25px;
- background:#17263d;
- border:1px solid #29415e;
- border-radius:18px;
- box-shadow:0 15px 40px #0007;
-}
+body{margin:0;padding:20px;min-height:100vh;background:#0d1728;color:#fff;font-family:Arial,sans-serif}
+.panel{max-width:520px;margin:25px auto;padding:25px;background:#17263d;border:1px solid #29415e;border-radius:18px;box-shadow:0 15px 40px #0007}
 h2{text-align:center;color:#ffca4b;margin-top:0}
 .sub{text-align:center;color:#a9bdd4;font-size:14px}
-label{
- display:block;
- margin:18px 0 7px;
- color:#c9d8e9;
- font-weight:bold;
-}
-input,select{
- width:100%;
- padding:13px;
- border-radius:9px;
- border:1px solid #45617f;
- background:#0d1728;
- color:white;
- font-size:16px;
-}
-button{
- width:100%;
- padding:14px;
- margin-top:18px;
- border:0;
- border-radius:9px;
- background:#f5b82e;
- color:#142238;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
-}
-.secondary{
- background:#29415e;
- color:white;
-}
-#url{
- margin-top:15px;
- padding:12px;
- border-radius:8px;
- background:#0d1728;
- color:#7ee2a8;
- font-size:12px;
- word-break:break-all;
- display:none;
-}
-.note{
- text-align:center;
- color:#91a8c2;
- font-size:12px;
- margin-top:20px;
-}
+label{display:block;margin:18px 0 7px;color:#c9d8e9;font-weight:bold}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #45617f;background:#0d1728;color:white;font-size:16px}
+button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:9px;background:#f5b82e;color:#142238;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#29415e;color:white}
+#url{margin-top:15px;padding:12px;border-radius:8px;background:#0d1728;color:#7ee2a8;font-size:12px;word-break:break-all;display:none}
+.note{text-align:center;color:#91a8c2;font-size:12px;margin-top:20px}
+#status{text-align:center;color:#a9bdd4;font-size:13px;margin-top:12px}
 </style>
 </head>
-
 <body>
 <div class="panel">
-
 <h2>MURLIDHAR LIVE TICKER</h2>
-<p class="sub">Ticker Selection Panel</p>
-
+<p class="sub" id="welcome">Ticker Selection Panel</p>
 <label>Match ID</label>
-<input id="id" type="text" inputmode="numeric" placeholder="અહીં નવો Match ID લખો">
-
+<input id="id" type="text" inputmode="numeric" placeholder="અહીં Match ID લખો">
 <label>Ticker Design પસંદ કરો</label>
 <select id="theme">
- <option value="classic">Classic - White Broadcast</option>
- <option value="dark">Dark - Transparent</option>
- <option value="sports">Sports Pro - Navy Blue</option>
+<option value="classic">Classic - White Broadcast</option>
+<option value="dark">Dark - Transparent</option>
+<option value="sports">Sports Pro - Navy Blue</option>
 </select>
-
 <div id="bgRow" style="display:none">
- <label>Dark Theme Colour</label>
- <input id="bg" type="color" value="#078BDC">
+<label>Dark Theme Colour</label>
+<input id="bg" type="color" value="#078BDC">
 </div>
-
 <label>Streaming App પસંદ કરો</label>
 <select id="provider">
- <option value="">OBS - Default</option>
- <option value="streamlabs">Streamlabs</option>
- <option value="prism">PRISM Live Studio</option>
+<option value="">OBS - Default</option>
+<option value="streamlabs">Streamlabs</option>
+<option value="prism">PRISM Live Studio</option>
 </select>
-
+<button id="save">SAVE MATCH ID</button>
 <button id="open">OPEN TICKER</button>
 <button id="copy" class="secondary">COPY TICKER LINK</button>
-
 <div id="url"></div>
-
+<div id="status"></div>
 <p class="note">Murlidhar Live Studio | Client Ticker Panel</p>
 </div>
-
 <script>
 (function(){
-
-const params=new URLSearchParams(location.search);
-const access=params.get("access");
-const initialMatchId=params.get("id") ||
- sessionStorage.getItem("murlidhar_match_id") || "";
-
-const clientToken=sessionStorage.getItem("murlidhar_client_token");
-
-if(access && !clientToken){
- location.replace("./login.html?access="+encodeURIComponent(access));
- return;
-}
-
-if(!initialMatchId){
- document.querySelector(".sub").textContent="Match ID મળ્યો નથી. Admin નો સંપર્ક કરો.";
- document.getElementById("open").disabled=true;
- return;
-}
-
+const WORKER="https://still-mountain-eabafalling-sky-16a1-murlidhar-live-score.vcosardarpura.workers.dev";
+const token=sessionStorage.getItem("murlidhar_client_token");
+if(!token){location.replace("./login.html");return;}
+const headers={"Content-Type":"application/json","Authorization":"Bearer "+token};
 const idInput=document.getElementById("id");
-idInput.value=initialMatchId;
-
 const theme=document.getElementById("theme");
 const provider=document.getElementById("provider");
 const bg=document.getElementById("bg");
 const bgRow=document.getElementById("bgRow");
 const urlBox=document.getElementById("url");
-
+const status=document.getElementById("status");
+let savedMatchId="";
+let busy=false;
 function buildLink(){
  const matchId=idInput.value.trim();
  let u="ticker.html?id="+encodeURIComponent(matchId);
-
- if(theme.value!=="classic"){
-  u+="&theme="+encodeURIComponent(theme.value);
- }
-
- if(theme.value==="dark"){
-  u+="&bg="+encodeURIComponent(bg.value.replace("#",""));
- }
-
- if(provider.value){
-  u+="&provider="+encodeURIComponent(provider.value);
- }
-
- if(access){
-  u+="&access="+encodeURIComponent(access);
- }
-
+ if(theme.value!=="classic")u+="&theme="+encodeURIComponent(theme.value);
+ if(theme.value==="dark")u+="&bg="+encodeURIComponent(bg.value.replace("#",""));
+ if(provider.value)u+="&provider="+encodeURIComponent(provider.value);
+ u+="&session="+encodeURIComponent(token);
  return new URL(u,location.href).href;
 }
-
 function update(){
  bgRow.style.display=theme.value==="dark"?"block":"none";
- urlBox.textContent=buildLink();
- document.getElementById("open").disabled=!idInput.value.trim();
- document.getElementById("copy").disabled=!idInput.value.trim();
- sessionStorage.setItem("murlidhar_match_id",idInput.value.trim());
+ const valid=/^\d+$/.test(idInput.value.trim())&&idInput.value.trim()!=="0";
+ document.getElementById("open").disabled=!valid||busy;
+ document.getElementById("copy").disabled=!valid||busy;
+ document.getElementById("save").disabled=!valid||busy;
+ urlBox.textContent=valid?buildLink():"";
 }
-
+async function loadClient(){
+ status.textContent="તમારી વિગતો લોડ થઈ રહી છે...";
+ try{
+  const r=await fetch(WORKER+"/client/me",{headers});
+  const d=await r.json();
+  if(!r.ok||!d.success)throw new Error(d.error||"Login ફરી કરો");
+  savedMatchId=String(d.match_id||"");
+  idInput.value=savedMatchId==="0"?"":savedMatchId;
+  document.getElementById("welcome").textContent="Welcome, "+d.client_name;
+  status.textContent="તમારો Match ID અહીં સેટ કરો અને Save કરો.";
+  update();
+ }catch(e){
+  status.textContent=e.message;
+  if(/Login expired/i.test(e.message))location.replace("./login.html");
+ }
+}
+document.getElementById("save").onclick=async()=>{
+ const match_id=idInput.value.trim();
+ if(!/^\d+$/.test(match_id)||match_id==="0"){status.textContent="યોગ્ય Numeric Match ID લખો.";return;}
+ busy=true;update();status.textContent="Match ID સેવ થઈ રહ્યો છે...";
+ try{
+  const r=await fetch(WORKER+"/client/match",{method:"POST",headers,body:JSON.stringify({match_id})});
+  const d=await r.json();
+  if(!r.ok||!d.success)throw new Error(d.error||"Save failed");
+  savedMatchId=match_id;
+  sessionStorage.setItem("murlidhar_match_id",match_id);
+  status.textContent="Match ID સફળતાપૂર્વક સેવ થયો.";
+ }catch(e){status.textContent=e.message;}
+ busy=false;update();
+};
 idInput.addEventListener("input",update);
 theme.addEventListener("change",update);
 provider.addEventListener("change",update);
 bg.addEventListener("input",update);
-
 document.getElementById("open").onclick=()=>{
+ if(idInput.value.trim()!==savedMatchId){status.textContent="પહેલા SAVE MATCH ID દબાવો.";return;}
  window.open(buildLink(),"_blank");
 };
-
 document.getElementById("copy").onclick=async()=>{
+ if(idInput.value.trim()!==savedMatchId){status.textContent="પહેલા SAVE MATCH ID દબાવો.";return;}
  try{
   await navigator.clipboard.writeText(buildLink());
   document.getElementById("copy").textContent="LINK COPIED";
- }catch(e){
-  urlBox.style.display="block";
-  urlBox.textContent=buildLink();
- }
+ }catch(e){urlBox.style.display="block";urlBox.textContent=buildLink();}
 };
-
-update();
-
+loadClient();
 })();
 </script>
 </body>
