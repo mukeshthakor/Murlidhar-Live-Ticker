@@ -251,6 +251,64 @@ body.theme-murlidharblue .pill .sc .ov{
   font-size:var(--ov);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.72);
 }
 
+
+/* GLOSSY CRICKET SCOREBOARD — red end panels, royal-blue strip, central red score plate */
+body.theme-glossy{
+  --barH:clamp(108px,10vw,176px);
+  --nm:clamp(13px,1.05vw,21px);--rb:clamp(15px,1.2vw,23px);
+  --rbS:clamp(10px,.7vw,13px);--score:clamp(25px,2vw,39px);--ov:clamp(12px,.9vw,17px);
+  --name:#fff;--sub:#e6f4ff;--strike:#ffe36b;
+}
+body.theme-glossy #bar{
+  left:0;right:0;bottom:0;height:var(--barH);border-radius:0;overflow:hidden;
+  background:linear-gradient(180deg,#087fc0 0%,#073b91 48%,#071c68 100%);
+  border-top:3px solid #11caff;border-bottom:5px solid #f5c51c;
+  box-shadow:0 -6px 24px rgba(0,0,0,.45);backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+body.theme-glossy #bar:before,body.theme-glossy #bar:after{
+  content:"";position:absolute;top:5%;bottom:5%;width:15%;z-index:3;
+  background:linear-gradient(145deg,#ff2929,#d90000 70%,#9e0000);
+  border:2px solid #ff6868;box-shadow:inset 0 2px 0 #fff5,0 2px 8px #0008;
+  pointer-events:none;
+}
+body.theme-glossy #bar:before{left:0;clip-path:polygon(13% 0,100% 0,100% 100%,13% 100%,0 50%);}
+body.theme-glossy #bar:after{right:0;clip-path:polygon(0 0,87% 0,100% 50%,87% 100%,0 100%);}
+body.theme-glossy .logo{display:none;}
+body.theme-glossy .players{
+  position:absolute;top:18%;bottom:10%;height:72%;width:27%;flex:none;
+  justify-content:center;gap:5px;padding:0 8px;z-index:2;
+}
+body.theme-glossy #bat{left:16%;align-items:flex-start;text-align:left;}
+body.theme-glossy #bowl{right:16%;left:auto;align-items:flex-end;text-align:right;}
+body.theme-glossy .prow .nm,body.theme-glossy .prow .rb{color:#fff;text-shadow:0 1px 3px #00143c;}
+body.theme-glossy .prow .rb small{color:#e4f3ff;}
+body.theme-glossy .prow .strike{color:#ffe36b;}
+body.theme-glossy .balls{gap:3px;}
+body.theme-glossy .ball{min-width:18px;height:18px;font-size:10px;background:#061c57;color:#fff;border:1px solid #ffffff88;}
+body.theme-glossy .ball.four{background:#00a9e8;}
+body.theme-glossy .ball.six{background:#efa91d;}
+body.theme-glossy .ball.wkt{background:#d52d3d;}
+body.theme-glossy .center{position:absolute;left:0;right:0;top:0;bottom:0;width:100%;padding:0;z-index:4;pointer-events:none;}
+body.theme-glossy .ctop,body.theme-glossy .csub{display:none;}
+body.theme-glossy .pill{position:relative;width:100%;height:100%;display:block;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;}
+body.theme-glossy .pill .ab{
+  display:flex;position:absolute;top:50%;transform:translateY(-50%);width:14%;max-width:none;
+  min-height:55%;align-items:center;justify-content:center;text-align:center;padding:4px;
+  color:#fff;font-size:clamp(12px,1.15vw,22px);font-weight:900;line-height:1.05;
+  background:linear-gradient(145deg,#ff2929,#d90000 72%,#9e0000);
+  border:2px solid #ff6868;box-shadow:inset 0 2px 0 #fff5,0 2px 8px #0008;
+}
+body.theme-glossy .pill .ab.a{left:0;clip-path:polygon(12% 0,100% 0,100% 100%,12% 100%,0 50%);}
+body.theme-glossy .pill .ab.b{right:0;clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%);}
+body.theme-glossy .pill .sc{
+  position:absolute;left:39%;width:22%;top:0;height:53%;display:flex;align-items:center;justify-content:center;
+  gap:8px;padding:0;background:linear-gradient(180deg,#ff2929,#d90000);
+  border:2px solid #ff7777;border-top:0;border-radius:0 0 18px 18px;box-shadow:0 3px 8px #0008;
+}
+body.theme-glossy .pill .sc .score{font-size:var(--score);color:#fff;text-shadow:0 2px 3px #700;}
+body.theme-glossy .pill .sc .ov{font-size:var(--ov);color:#fff;}
+body.theme-glossy.prov-streamlabs,body.theme-glossy.prov-prism{--barH:104px;}
+
   /* Streamlabs/PRISM render the overlay narrow — compact type + logos */
   body.prov-streamlabs, body.prov-prism{
     --barH:88px; --nm:17px; --rb:18px; --rbS:12px; --ini:14px;
