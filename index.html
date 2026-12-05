@@ -66,6 +66,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button type="button" class="theme-card" data-theme="purple"><span class="preview purple"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Royal Pro</span></button>
   <button type="button" class="theme-card" data-theme="crimson"><span class="preview crimson"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Crimson Pro</span></button>
 </div>
+<div class="section-ribbon" role="heading" aria-level="3">Custom Text / LIVE / Venue / Sponsor</div>
+<label for="customText">ટિકરમાં બતાવવાનું લખાણ</label>
+<input id="customText" type="text" maxlength="50" placeholder="ઉદાહરણ: LIVE • Deodar Ground • Sponsor Name">
+<label for="customPosition">લખાણની જગ્યા પસંદ કરો</label>
+<select id="customPosition">
+<option value="left">ડાબી બાજુ</option>
+<option value="center">વચ્ચે</option>
+<option value="right">જમણી બાજુ</option>
+</select>
 <div id="bgRow" style="display:none">
 <label>Dark Theme Colour</label>
 <input id="bg" type="color" value="#078BDC">
@@ -89,6 +98,10 @@ const idInput=document.getElementById("id");
 const theme=document.getElementById("theme");
 const bg=document.getElementById("bg");
 const bgRow=document.getElementById("bgRow");
+const customText=document.getElementById("customText");
+const customPosition=document.getElementById("customPosition");
+customText.value=sessionStorage.getItem("murlidhar_custom_text")||"";
+customPosition.value=sessionStorage.getItem("murlidhar_custom_position")||"left";
 const urlBox=document.getElementById("url");
 const status=document.getElementById("status");
 let savedMatchId="";
@@ -98,6 +111,7 @@ function buildLink(){
  let u="ticker.html?id="+encodeURIComponent(matchId);
  if(theme.value!=="classic")u+="&theme="+encodeURIComponent(theme.value);
  if(theme.value==="dark")u+="&bg="+encodeURIComponent(bg.value.replace("#",""));
+ if(customText.value.trim())u+="&label="+encodeURIComponent(customText.value.trim())+"&labelpos="+encodeURIComponent(customPosition.value);
  u+="&session="+encodeURIComponent(token);
  return new URL(u,location.href).href;
 }
@@ -137,6 +151,8 @@ document.getElementById("save").onclick=async()=>{
   if(!r.ok||!d.success)throw new Error(d.error||"Save failed");
   savedMatchId=match_id;
   sessionStorage.setItem("murlidhar_match_id",match_id);
+  sessionStorage.setItem("murlidhar_custom_text",customText.value.trim());
+  sessionStorage.setItem("murlidhar_custom_position",customPosition.value);
   status.textContent="Settings સફળતાપૂર્વક સેવ થયા.";
  }catch(e){status.textContent=e.message;}
  busy=false;update();
@@ -151,6 +167,8 @@ document.getElementById("themeGrid").addEventListener("click",e=>{
  update();
 });
 bg.addEventListener("input",update);
+customText.addEventListener("input",update);
+customPosition.addEventListener("change",update);
 document.getElementById("open").onclick=()=>{
  if(idInput.value.trim()!==savedMatchId){status.textContent="પહેલા SAVE SETTINGS દબાવો.";return;}
  window.open(buildLink(),"_blank");
