@@ -190,7 +190,11 @@ body.theme-2023 .pill .sc .ov{font-size:var(--ov); color:#fff;
   html,body{margin:0;height:100%;width:100%;overflow:hidden;background:transparent;
             font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
 
-  #bar{
+  #customLabel{position:absolute;top:7px;z-index:5;display:none;max-width:30%;padding:5px 12px;border:1px solid rgba(32,224,208,.65);border-radius:7px;background:linear-gradient(100deg,rgba(5,24,48,.96),rgba(7,91,120,.96));color:#fff;font-size:14px;font-weight:800;letter-spacing:.35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+  #customLabel.pos-left{left:14px}
+  #customLabel.pos-center{left:50%;transform:translateX(-50%)}
+  #customLabel.pos-right{right:14px}
+    #bar{
     position:fixed; left:0; right:0; bottom:0; height:var(--barH);
     display:flex; align-items:stretch; color:var(--name);
     background:var(--bar-bg); border-radius:14px 14px 0 0; overflow:hidden;
@@ -326,6 +330,7 @@ body.theme-2023 .pill .sc .ov{font-size:var(--ov); color:#fff;
 </head>
 <body>
   <div id="bar">
+    <div id="customLabel" aria-live="off"></div>
     <div class="logo" id="logoL"></div>
     <div class="players" id="bat"></div>
     <div class="center">
@@ -379,6 +384,15 @@ body.theme-2023 .pill .sc .ov{font-size:var(--ov); color:#fff;
 
   var $ = function(id){ return document.getElementById(id); };
   var bar = $("bar");
+  var customLabel = $("customLabel");
+  var labelText = (q.get("label")||"").trim();
+  var labelPos = (q.get("labelpos")||"left").toLowerCase();
+  if(labelText){
+    customLabel.textContent=labelText.slice(0,50);
+    customLabel.className="pos-"+(["left","center","right"].indexOf(labelPos)>=0?labelPos:"left");
+    customLabel.style.display="block";
+  }
+
 
   // ?bg=<hex> recolours the DARK theme bar (Classic uses its fixed palette).
   function applyBg(hex){
