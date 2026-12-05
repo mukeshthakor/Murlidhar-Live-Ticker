@@ -18,6 +18,20 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #url{margin-top:15px;padding:12px;border-radius:8px;background:#0d1728;color:#7ee2a8;font-size:12px;word-break:break-all;display:none}
 .note{text-align:center;color:#91a8c2;font-size:12px;margin-top:20px}
 #status{text-align:center;color:#a9bdd4;font-size:13px;margin-top:12px}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:10px}
+.theme-card{width:100%;margin:0;padding:8px;border:2px solid #45617f;border-radius:12px;background:#0d1728;color:#fff;text-align:left;cursor:pointer}
+.theme-card.selected{border-color:#f5b82e;box-shadow:0 0 0 2px #f5b82e33}
+.theme-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.preview{height:62px;width:100%;border-radius:7px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:7px 9px;overflow:hidden}
+.preview b{font-size:10px;letter-spacing:.4px}.preview strong{font-size:16px}.preview i{font-size:9px;font-style:normal;opacity:.85}
+.preview.classic{background:linear-gradient(90deg,#fff,#e9edf3);color:#18202b;border-bottom:5px solid #16181d}
+.preview.dark{background:linear-gradient(90deg,#0c1016,#28384b);color:#fff;border-bottom:5px solid #6e829b}
+.preview.sports{background:linear-gradient(105deg,#06142b,#102b50,#07172f);color:#fff;border-bottom:5px solid #00d5ff}
+.preview.emerald{background:linear-gradient(105deg,#062d25,#075b46,#03251f);color:#fff;border-bottom:5px solid #36d6a0}
+.preview.purple{background:linear-gradient(105deg,#1b1038,#45216f,#160b2e);color:#fff;border-bottom:5px solid #c18aff}
+.preview.crimson{background:linear-gradient(105deg,#350d18,#761d2c,#260811);color:#fff;border-bottom:5px solid #ff8794}
+.theme-name{display:block;font-size:13px;font-weight:bold;text-align:center;margin-top:7px}
+@media(max-width:380px){.theme-grid{gap:8px}.preview{height:55px}}
 </style>
 </head>
 <body>
@@ -29,7 +43,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <input id="id" type="text" inputmode="numeric" placeholder="અહીં Match ID લખો">
 </div>
 <label>Ticker Design પસંદ કરો</label>
-<select id="theme">
+<select id="theme" aria-label="Selected ticker theme" style="display:none">
 <option value="classic">Classic - White Broadcast</option>
 <option value="dark">Dark - Transparent</option>
 <option value="sports">Sports Pro - Navy Blue</option>
@@ -37,6 +51,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <option value="purple">Royal Pro - Purple</option>
 <option value="crimson">Crimson Pro - Red</option>
 </select>
+<div class="theme-grid" id="themeGrid">
+  <button type="button" class="theme-card selected" data-theme="classic"><span class="preview classic"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Classic</span></button>
+  <button type="button" class="theme-card" data-theme="dark"><span class="preview dark"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Dark</span></button>
+  <button type="button" class="theme-card" data-theme="sports"><span class="preview sports"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Sports Pro</span></button>
+  <button type="button" class="theme-card" data-theme="emerald"><span class="preview emerald"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Emerald Pro</span></button>
+  <button type="button" class="theme-card" data-theme="purple"><span class="preview purple"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Royal Pro</span></button>
+  <button type="button" class="theme-card" data-theme="crimson"><span class="preview crimson"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Crimson Pro</span></button>
+</div>
 <div id="bgRow" style="display:none">
 <label>Dark Theme Colour</label>
 <input id="bg" type="color" value="#078BDC">
@@ -113,6 +135,13 @@ document.getElementById("save").onclick=async()=>{
 };
 idInput.addEventListener("input",update);
 theme.addEventListener("change",update);
+document.getElementById("themeGrid").addEventListener("click",e=>{
+ const card=e.target.closest("[data-theme]");
+ if(!card)return;
+ theme.value=card.dataset.theme;
+ document.querySelectorAll(".theme-card").forEach(el=>el.classList.toggle("selected",el===card));
+ update();
+});
 bg.addEventListener("input",update);
 document.getElementById("open").onclick=()=>{
  if(idInput.value.trim()!==savedMatchId){status.textContent="પહેલા SAVE SETTINGS દબાવો.";return;}
