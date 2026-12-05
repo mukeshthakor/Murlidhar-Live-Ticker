@@ -15,6 +15,15 @@ label{display:block;margin:18px 0 7px;color:#c9d8e9;font-weight:bold}
 .section-ribbon:before{content:"";display:block;flex:none;width:7px;height:7px;border-radius:50%;background:#f5b82e;box-shadow:0 0 0 4px #f5b82e22}
 .section-ribbon:after{content:"";display:block;flex:1;height:1px;min-width:12px;background:linear-gradient(90deg,#7894b4aa,transparent);margin-left:2px}
 input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #45617f;background:#0d1728;color:white;font-size:16px}
+.theme-dropdown{width:100%;min-height:48px;padding:12px 44px 12px 15px;border:1px solid #20d8d0;border-radius:10px;background:linear-gradient(105deg,#071b35,#075b78,#061b35);color:#fff;font-size:16px;font-weight:800;letter-spacing:.2px;box-shadow:0 4px 14px #0004;cursor:pointer;appearance:auto;transition:background .2s,border-color .2s}
+.theme-dropdown option{background:#101d30;color:#fff;font-weight:700}
+.theme-dropdown.theme-classic{background:linear-gradient(105deg,#f4f5f7,#dfe4eb);color:#16181d;border-color:#aeb6c2}
+.theme-dropdown.theme-dark{background:linear-gradient(105deg,#0c1016,#263448);color:#fff;border-color:#73869c}
+.theme-dropdown.theme-sports{background:linear-gradient(105deg,#06142b,#102b50,#07172f);color:#fff;border-color:#00d5ff}
+.theme-dropdown.theme-dual{background:linear-gradient(105deg,#071b35,#075b78,#061b35);color:#fff;border-color:#20e0d0}
+.theme-dropdown.theme-emerald{background:linear-gradient(105deg,#062d25,#075b46,#03251f);color:#fff;border-color:#36d6a0}
+.theme-dropdown.theme-purple{background:linear-gradient(105deg,#1b1038,#45216f,#160b2e);color:#fff;border-color:#c18aff}
+.theme-dropdown.theme-crimson{background:linear-gradient(105deg,#350d18,#761d2c,#260811);color:#fff;border-color:#ff8794}
 #customPosition{font-weight:700;border-width:1px;transition:background .2s,border-color .2s,box-shadow .2s}
 #customPosition.theme-classic{background:linear-gradient(105deg,#f4f5f7,#dfe4eb);color:#16181d;border-color:#aeb6c2}
 #customPosition.theme-dark{background:linear-gradient(105deg,#0c1016,#263448);color:#fff;border-color:#73869c}
@@ -56,7 +65,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <input id="id" type="text" inputmode="numeric" placeholder="અહીં Match ID લખો">
 </div>
 <div class="section-ribbon" role="heading" aria-level="3">Ticker Design પસંદ કરો</div>
-<select id="theme" aria-label="Selected ticker theme" style="display:none">
+<select id="theme" aria-label="Ticker Theme" class="theme-dropdown">
 <option value="classic">Classic - White Broadcast</option>
 <option value="dark">Dark - Transparent</option>
 <option value="sports">Sports Pro - Navy Blue</option>
@@ -65,15 +74,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <option value="purple">Royal Pro - Purple</option>
 <option value="crimson">Crimson Pro - Red</option>
 </select>
-<div class="theme-grid" id="themeGrid">
-  <button type="button" class="theme-card selected" data-theme="classic"><span class="preview classic"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Classic</span></button>
-  <button type="button" class="theme-card" data-theme="dark"><span class="preview dark"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Dark</span></button>
-  <button type="button" class="theme-card" data-theme="sports"><span class="preview sports"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Sports Pro</span></button>
-  <button type="button" class="theme-card" data-theme="dual"><span class="preview dual"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Dual Colour Pro</span></button>
-  <button type="button" class="theme-card" data-theme="emerald"><span class="preview emerald"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Emerald Pro</span></button>
-  <button type="button" class="theme-card" data-theme="purple"><span class="preview purple"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Royal Pro</span></button>
-  <button type="button" class="theme-card" data-theme="crimson"><span class="preview crimson"><b>TEAM A</b><strong>128/4</strong><i>TEAM B&nbsp;&nbsp; 96/3</i></span><span class="theme-name">Crimson Pro</span></button>
-</div>
 <div class="section-ribbon" role="heading" aria-level="3">Custom Text / LIVE / Venue / Sponsor</div>
 <label for="customText">ટિકરમાં બતાવવાનું લખાણ</label>
 <input id="customText" type="text" maxlength="50" placeholder="ઉદાહરણ: LIVE • Deodar Ground • Sponsor Name">
@@ -111,6 +111,8 @@ const customPosition=document.getElementById("customPosition");
 customText.value=sessionStorage.getItem("murlidhar_custom_text")||"";
 customPosition.value=sessionStorage.getItem("murlidhar_custom_position")||"left";
 function syncPositionTheme(){
+ theme.className="theme-dropdown";
+ theme.classList.add("theme-"+(theme.value||"classic"));
  customPosition.className="";
  customPosition.classList.add("theme-"+(theme.value||"classic"));
 }
@@ -172,13 +174,7 @@ document.getElementById("save").onclick=async()=>{
 };
 idInput.addEventListener("input",update);
 theme.addEventListener("change",()=>{syncPositionTheme();update();});
-document.getElementById("themeGrid").addEventListener("click",e=>{
- const card=e.target.closest("[data-theme]");
- if(!card)return;
- theme.value=card.dataset.theme;
- document.querySelectorAll(".theme-card").forEach(el=>el.classList.toggle("selected",el===card));
- update();
-});
+theme.addEventListener("change",()=>{syncPositionTheme();update();});
 bg.addEventListener("input",update);
 customText.addEventListener("input",update);
 customPosition.addEventListener("change",update);
