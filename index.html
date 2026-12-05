@@ -11,6 +11,9 @@ body{margin:0;padding:20px;min-height:100vh;background:#0d1728;color:#fff;font-f
 h2{text-align:center;color:#ffca4b;margin-top:0}
 .sub{text-align:center;color:#a9bdd4;font-size:14px}
 label{display:block;margin:18px 0 7px;color:#c9d8e9;font-weight:bold}
+.section-ribbon{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;margin:19px 0 9px;padding:0 13px;border:1px solid #496887;border-left:4px solid #f5b82e;border-radius:8px;background:linear-gradient(100deg,#203b5b 0%,#172b45 58%,#102038 100%);box-shadow:0 5px 14px #0003;color:#fff;font-size:14px;font-weight:800;letter-spacing:.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.section-ribbon:before{content:"";display:block;flex:none;width:7px;height:7px;border-radius:50%;background:#f5b82e;box-shadow:0 0 0 4px #f5b82e22}
+.section-ribbon:after{content:"";display:block;flex:1;height:1px;min-width:12px;background:linear-gradient(90deg,#7894b4aa,transparent);margin-left:2px}
 input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #45617f;background:#0d1728;color:white;font-size:16px}
 button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:9px;background:#f5b82e;color:#142238;font-size:16px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -42,7 +45,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <label>Match ID</label>
 <input id="id" type="text" inputmode="numeric" placeholder="અહીં Match ID લખો">
 </div>
-<label>Ticker Design પસંદ કરો</label>
+<div class="section-ribbon" role="heading" aria-level="3">Ticker Design પસંદ કરો</div>
 <select id="theme" aria-label="Selected ticker theme" style="display:none">
 <option value="classic">Classic - White Broadcast</option>
 <option value="dark">Dark - Transparent</option>
