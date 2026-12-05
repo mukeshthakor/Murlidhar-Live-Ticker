@@ -54,12 +54,46 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .preview.crimson{background:linear-gradient(105deg,#350d18,#761d2c,#260811);color:#fff;border-bottom:5px solid #ff8794}
 .theme-name{display:block;min-width:0;font-size:12px;font-weight:bold;text-align:left;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:380px){.theme-grid{gap:8px}.theme-card{flex:0 0 42px;width:100%;min-width:0;height:42px}}
+
+/* Professional broadcast dashboard */
+body{padding:28px 18px;background:radial-gradient(ellipse at 12% 0%,#173b60 0%,transparent 38%),radial-gradient(ellipse at 100% 90%,#063e4a 0%,transparent 34%),#081321;color:#eef6ff;font-family:Inter,Arial,sans-serif}
+.panel{max-width:860px;margin:10px auto;padding:28px;background:linear-gradient(145deg,#14263d 0%,#101e31 58%,#0d1a2b 100%);border:1px solid #35516d;border-radius:22px;box-shadow:0 24px 70px #0008,inset 0 1px #ffffff0b}
+.dashboard-header{display:flex;align-items:center;gap:15px;padding:4px 2px 22px;border-bottom:1px solid #ffffff16}
+.brand-mark{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:15px;background:linear-gradient(145deg,#f6c453,#e58b24);color:#102238;font-size:19px;font-weight:950;box-shadow:0 8px 24px #e59a3038}
+.brand-copy{min-width:0;flex:1}.eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:#f4c45e}.brand-copy h1{font-size:24px;line-height:1.15;margin:4px 0;color:#f4f8ff;letter-spacing:-.5px}.brand-copy p{margin:5px 0 0;text-align:left;color:#a9bdd4;font-size:13px}
+.secure-pill{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #36546e;border-radius:30px;background:#0b1b2d;color:#c9d9e9;font-size:10px;font-weight:800;letter-spacing:.8px;white-space:nowrap}.secure-pill span,.live-indicator i{width:7px;height:7px;border-radius:50%;background:#3fe0a0;box-shadow:0 0 0 4px #3fe0a01c}
+.dashboard-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 17px;padding:15px 17px;border:1px solid #294761;border-radius:13px;background:linear-gradient(100deg,#102b43,#112238)}
+.dashboard-intro strong{display:block;font-size:12px;letter-spacing:1.2px;color:#dcecff}.dashboard-intro small{display:block;margin-top:5px;color:#93abc3;font-size:12px;line-height:1.4}
+.live-indicator{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #267b66;border-radius:20px;background:#0d302d;color:#80efc1;font-size:10px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.settings-card,.action-area{margin:15px 0;padding:19px;border:1px solid #2d4863;border-radius:16px;background:linear-gradient(145deg,#172b43,#122238);box-shadow:0 8px 22px #0002}
+.card-heading{display:flex;align-items:center;gap:12px;margin-bottom:15px}.card-heading .step{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:10px;background:#203f5e;border:1px solid #416483;color:#f6c65e;font-size:12px;font-weight:900}
+.card-heading b{display:block;color:#f1f6ff;font-size:15px}.card-heading small{display:block;margin-top:4px;color:#8fa8c2;font-size:11px;line-height:1.4}
+.section-ribbon{margin:16px 0 9px;min-height:38px;font-size:12px;border-radius:8px}
+label{margin:14px 0 7px;color:#c5d6e8;font-size:12px;letter-spacing:.2px}
+input,select{min-height:46px;padding:12px 14px;border-radius:10px;border:1px solid #385875;background:#0b1a2b;color:#f4f8ff;font-size:15px;outline:none;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus{border-color:#36c9d2;box-shadow:0 0 0 3px #36c9d21c}
+.theme-dropdown{min-height:50px}#customPosition{min-height:46px}
+.action-area{margin-top:18px}.action-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{min-height:47px;margin:0;padding:12px 14px;border-radius:10px;background:linear-gradient(110deg,#f5c85e,#e9a536);color:#142238;font-size:12px;font-weight:900;letter-spacing:.45px;box-shadow:0 6px 15px #0002;transition:transform .16s,filter .16s}
+button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}button:disabled{box-shadow:none}
+#open{background:linear-gradient(110deg,#22c7c5,#149aaf);color:#06232d}.secondary{background:#294967;color:#edf7ff;border:1px solid #456783}.logout{background:linear-gradient(110deg,#91384a,#702b40);color:#fff;border:1px solid #b95668}
+#url{display:block;max-height:110px;overflow:auto;margin-top:13px;padding:13px;border:1px solid #315b55;border-radius:10px;background:#091b20;color:#91edc0;font-size:11px;line-height:1.55}
+#status{padding:10px 12px;border-radius:9px;background:#0d1c2d;color:#a9c1d8;font-size:12px;text-align:left}
+.note{padding-top:16px;border-top:1px solid #ffffff14;color:#839bb4;line-height:1.7}
+@media(max-width:600px){body{padding:12px 9px}.panel{padding:17px 13px;border-radius:17px}.brand-mark{width:45px;height:45px;border-radius:12px}.brand-copy h1{font-size:19px}.eyebrow{font-size:9px;letter-spacing:1.3px}.secure-pill{font-size:8px;padding:7px}.dashboard-intro{padding:12px}.dashboard-intro small{font-size:11px}.settings-card,.action-area{padding:14px 12px}.action-buttons{grid-template-columns:1fr 1fr;gap:8px}.action-buttons button{font-size:10px;padding:10px 6px}}
+@media(max-width:360px){.secure-pill{display:none}.action-buttons{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <div class="panel">
-<h2>MURLIDHAR LIVE TICKER</h2>
-<p class="sub" id="welcome">Ticker Selection Panel</p>
+<header class="dashboard-header">
+ <div class="brand-mark">ML</div>
+ <div class="brand-copy"><div class="eyebrow">MURLIDHAR LIVE STUDIO</div><h1>Broadcast Dashboard</h1><p id="welcome">Ticker Selection Panel</p></div>
+ <div class="secure-pill"><span></span> CONTROL PANEL</div>
+</header>
+<div class="dashboard-intro"><div><strong>LIVE TICKER CONTROL</strong><small>Manage match details, ticker theme and on-screen information.</small></div><div class="live-indicator"><i></i> READY</div></div>
+<section class="settings-card match-card"><div class="card-heading"><span class="step">01</span><div><b>Match Configuration</b><small>Connect your live CricHeroes match</small></div></div>
 <div id="singleRow">
 <label>Match ID</label>
 <input id="id" type="text" inputmode="numeric" placeholder="અહીં Match ID લખો">
@@ -74,6 +108,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <option value="purple">Royal Pro - Purple</option>
 <option value="crimson">Crimson Pro - Red</option>
 </select>
+</section>
+<section class="settings-card"><div class="card-heading"><span class="step">02</span><div><b>On-screen Branding</b><small>Customize the information shown on your ticker</small></div></div>
 <div class="section-ribbon" role="heading" aria-level="3">Custom Text / LIVE / Venue / Sponsor</div>
 <label for="customText">ટિકરમાં બતાવવાનું લખાણ</label>
 <input id="customText" type="text" maxlength="50" placeholder="ઉદાહરણ: LIVE • Deodar Ground • Sponsor Name">
@@ -87,13 +123,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <label>Dark Theme Colour</label>
 <input id="bg" type="color" value="#078BDC">
 </div>
-
+</section>
+<div class="action-area"><div class="card-heading"><span class="step">03</span><div><b>Publish Ticker</b><small>Save your settings, then open or copy the OBS browser link</small></div></div>
+<div class="action-buttons">
 <button id="save">SAVE SETTINGS</button>
 <button id="open">OPEN TICKER</button>
 <button id="copy" class="secondary">COPY TICKER LINK</button>
 <button id="logout" class="logout" type="button">LOGOUT</button>
+</div>
 <div id="url"></div>
 <div id="status"></div>
+</div>
 <p class="note">Murlidhar Live Studio<br><span style="display:block;margin-top:5px;font-weight:700;letter-spacing:.4px">Contact: +91 953790 1739</span></p>
 </div>
 <script>
@@ -173,7 +213,6 @@ document.getElementById("save").onclick=async()=>{
  busy=false;update();
 };
 idInput.addEventListener("input",update);
-theme.addEventListener("change",()=>{syncPositionTheme();update();});
 theme.addEventListener("change",()=>{syncPositionTheme();update();});
 bg.addEventListener("input",update);
 customText.addEventListener("input",update);
