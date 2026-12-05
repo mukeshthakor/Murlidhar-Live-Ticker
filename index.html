@@ -116,7 +116,7 @@ document.getElementById("open").onclick=()=>{
  window.open(buildLink(),"_blank");
 };
 document.getElementById("copy").onclick=async()=>{
- if(mode.value!==savedMode||(mode.value==="single"?idInput.value.trim()!==savedMatchId:tournamentInput.value.trim()!==savedTournamentId)){status.textContent="પહેલા SAVE SETTINGS દબાવો.";return;}
+ if(idInput.value.trim()!==savedMatchId){status.textContent="પહેલા SAVE SETTINGS દબાવો.";return;}
  try{
   await navigator.clipboard.writeText(buildLink());
   document.getElementById("copy").textContent="LINK COPIED";
