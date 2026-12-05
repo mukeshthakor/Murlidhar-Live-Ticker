@@ -7,8 +7,8 @@
 <style>
   :root{
     /* sizes — a ?provider= preset shrinks these so long names fit */
-    --barH:104px; --nm:24px; --rb:24px; --rbS:15px; --ini:18px;
-    --logoW:96px; --logoImg:62px; --pillName:14px; --pillMax:128px; --score:26px; --ov:16px;
+    --barH:120px; --nm:28px; --rb:28px; --rbS:17px; --ini:21px;
+    --logoW:108px; --logoImg:72px; --pillName:14px; --pillMax:128px; --score:31px; --ov:18px;
 
     /* CLASSIC theme (default) — translucent white broadcast bar */
     --bar-bg:#ffffff; --bar-shadow:0 8px 26px rgba(0,0,0,.4);
@@ -38,9 +38,6 @@
   }
 /* MURLIDHAR SPORTS PRO — Navy Blue + Electric Cyan + Gold */
 body.theme-sports{
-  --barH:120px;
-  --nm:28px; --rb:28px; --rbS:17px; --ini:21px;
-  --logoW:108px; --logoImg:72px; --score:31px; --ov:18px;
   --bar-bg:linear-gradient(105deg,#06142b 0%,#102b50 52%,#07172f 100%);
   --bar-shadow:0 8px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0,213,255,.48);
   --name:#ffffff; --sub:#a9bfd8; --strike:#ffcc4d;
@@ -62,7 +59,6 @@ body.theme-sports .ctop, body.theme-sports .csub{border:1px solid rgba(0,213,255
 
 /* MURLIDHAR COLOR THEMES — Emerald, Royal Purple, Crimson */
 body.theme-emerald{
-  --barH:100px;
   --bar-bg:linear-gradient(105deg,#062d25 0%,#075b46 52%,#03251f 100%);
   --bar-shadow:0 8px 30px rgba(0,0,0,.55),0 0 0 1px rgba(55,230,166,.48);
   --name:#ffffff; --sub:#a9d9c8; --strike:#f7d66a;
@@ -123,9 +119,9 @@ body.theme-crimson .ctop,body.theme-crimson .csub{border:1px solid rgba(255,135,
 
 /* MURLIDHAR 2023 BROADCAST GRAPHIC — transparent PNG background */
 body.theme-2023{
-  --barH:130px;
-  --nm:18px; --rb:19px; --rbS:12px; --ini:15px;
-  --pillName:10px; --pillMax:80px; --score:31px; --ov:15px;
+  --barH:120px;
+  --nm:28px; --rb:28px; --rbS:17px; --ini:21px;
+  --pillName:14px; --pillMax:128px; --score:31px; --ov:18px;
   --name:#101b2a; --sub:#263b55; --strike:#ff9d27;
   --sc-bg:transparent; --sc-text:#fff; --sc-ov:#fff;
 }
@@ -164,13 +160,7 @@ body.theme-2023 .pill .sc .score{font-size:var(--score); color:#fff;
   text-shadow:0 1px 3px rgba(0,0,0,.55);}
 body.theme-2023 .pill .sc .ov{font-size:var(--ov); color:#fff;
   text-shadow:0 1px 3px rgba(0,0,0,.55);}
-body.theme-2023.prov-streamlabs, body.theme-2023.prov-prism{--barH:112px;}
-
-  /* Streamlabs/PRISM render the overlay narrow — compact type + logos */
-  body.prov-streamlabs, body.prov-prism{
-    --barH:88px; --nm:17px; --rb:18px; --rbS:12px; --ini:14px;
-    --logoW:58px; --logoImg:42px; --pillName:11px; --pillMax:96px; --score:19px; --ov:12px;
-  }
+  /* Keep identical ticker dimensions across all themes and browser sources */
   body.prov-streamlabs .players, body.prov-prism .players{ padding:0 12px; gap:6px; }
   body.prov-streamlabs .pill .sc, body.prov-prism .pill .sc{ padding:6px 10px; gap:7px; }
   body.prov-streamlabs .pill .ab, body.prov-prism .pill .ab{ padding:5px 9px; }
@@ -181,9 +171,9 @@ body.theme-2023.prov-streamlabs, body.theme-2023.prov-prism{--barH:112px;}
             font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
 
   #bar{
-    position:fixed; left:18px; right:18px; bottom:16px; height:var(--barH);
+    position:fixed; left:0; right:0; bottom:0; height:var(--barH);
     display:flex; align-items:stretch; color:var(--name);
-    background:var(--bar-bg); border-radius:20px; overflow:hidden;
+    background:var(--bar-bg); border-radius:0; overflow:hidden;
     -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
     box-shadow:var(--bar-shadow);
     transform:translateY(160%); transition:transform .45s ease;
