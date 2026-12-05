@@ -18,6 +18,7 @@ input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #45617f;
 button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:9px;background:#f5b82e;color:#142238;font-size:16px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 .secondary{background:#29415e;color:white}
+.logout{background:#8f2638;color:#fff;border:1px solid #c94b5e}
 #url{margin-top:15px;padding:12px;border-radius:8px;background:#0d1728;color:#7ee2a8;font-size:12px;word-break:break-all;display:none}
 .note{text-align:center;color:#91a8c2;font-size:12px;margin-top:20px}
 #status{text-align:center;color:#a9bdd4;font-size:13px;margin-top:12px}
@@ -70,6 +71,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button id="save">SAVE SETTINGS</button>
 <button id="open">OPEN TICKER</button>
 <button id="copy" class="secondary">COPY TICKER LINK</button>
+<button id="logout" class="logout" type="button">LOGOUT</button>
 <div id="url"></div>
 <div id="status"></div>
 <p class="note">Murlidhar Live Studio<br><span style="display:block;margin-top:5px;font-weight:700;letter-spacing:.4px">Contact: +91 953790 1739</span></p>
@@ -156,6 +158,11 @@ document.getElementById("copy").onclick=async()=>{
   await navigator.clipboard.writeText(buildLink());
   document.getElementById("copy").textContent="LINK COPIED";
  }catch(e){urlBox.style.display="block";urlBox.textContent=buildLink();}
+};
+document.getElementById("logout").onclick=()=>{
+ sessionStorage.removeItem("murlidhar_client_token");
+ sessionStorage.removeItem("murlidhar_match_id");
+ location.replace("./login.html");
 };
 loadClient();
 })();
