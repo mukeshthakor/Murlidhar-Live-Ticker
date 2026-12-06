@@ -10,7 +10,7 @@ a{display:block;text-align:center;margin-top:15px;color:#9bc9f5}
 #msg{margin-top:14px;line-height:1.6;white-space:pre-wrap;font-size:14px}
 .credentials{padding:12px;margin-top:12px;border:1px solid #267b66;border-radius:10px;background:#0d302d;color:#c7ffe5;word-break:break-word}
 </style></head><body><main class="panel">
-<h2>MURLIDHAR SCORE LIVE TICKER</h2><p>નવું એકાઉન્ટ બનાવવા માટે વિગતો ભરો. Admin મંજૂરી આપ્યા પછી Free Demo ખુલશે.</p>
+<h2>MURLIDHAR SCORE LIVE TICKER</h2><p>નવું એકાઉન્ટ બનાવવા માટે વિગતો ભરો. Admin મંજૂરી આપ્યા પછી Login કરી શકશો. Ticker Payment સક્રિય થયા પછી જ ખુલશે.</p>
 <input id="name" placeholder="તમારું નામ" maxlength="80">
 <input id="mobile" type="tel" inputmode="numeric" placeholder="મોબાઇલ નંબર (10 અંક)" maxlength="10">
 <select id="plan"><option value="">પ્લાન પસંદ કરો</option>
@@ -25,7 +25,7 @@ if(!name||!/^\d{10}$/.test(mobile)||!prices[days]){$("msg").textContent="ના�
 $("submit").disabled=true;$("msg").textContent="Registration મોકલાઈ રહી છે...";
 try{const r=await fetch(API+"/client/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_name:name,mobile,plan_days:days,plan_amount:prices[days]})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Registration નિષ્ફળ");
 $("msg").innerHTML="તમારી અરજી મોકલાઈ ગઈ છે. Admin મંજૂરી આપે ત્યારબાદ Login કરી શકશો.";
-const box=document.createElement("div");box.className="credentials";box.textContent="તમારો Login ID: "+d.login_id+"\nTemporary Password: "+d.password+"\nઆ વિગતો સાચવી રાખો. Password માત્ર આ વખતે બતાવવામાં આવે છે."; $("msg").appendChild(box);
+const box=document.createElement("div");box.className="credentials";box.textContent="Login ID (મોબાઇલ નંબર): "+mobile+"\nPassword: 123456\nAdmin મંજૂરી પછી Login કરો."; $("msg").appendChild(box);
 $("submit").textContent="REGISTRATION COMPLETE";
 }catch(e){$("msg").textContent=e.message;$("submit").disabled=false}};
 </script></body></html>
