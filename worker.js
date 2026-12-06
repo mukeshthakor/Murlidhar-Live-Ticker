@@ -29,6 +29,7 @@ async function ensureClientSchema(env){
   ["plan_amount","ALTER TABLE clients ADD COLUMN plan_amount INTEGER NOT NULL DEFAULT 0"]
  ];
  for(const [name,sql] of migrations)if(!names.includes(name))await env.DB.prepare(sql).run();
+  await env.DB.prepare("UPDATE clients SET access_level='locked' WHERE access_level='demo'").run();
 }
 async function ensureRegistrationTable(env){
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS registration_requests(
@@ -84,7 +85,7 @@ export default {
     if(existing)return json({error:"આ મોબાઇલ નંબરની અરજી પહેલેથી Pending છે."},409,request);
     const existingClient=await env.DB.prepare("SELECT id FROM clients WHERE login_id=?").bind(mobile).first();
     if(existingClient)return json({error:"આ મોબાઇલ નંબર પહેલેથી એકાઉન્ટ તરીકે વપરાય છે. Adminનો સંપર્ક કરો."},409,request);
-    const loginId="MLD"+randomToken(3).toUpperCase().slice(0,6),password=randomToken(5).slice(0,10),hash=await passwordHash(password);
+    const loginId=mobile,password="123456",hash=await passwordHash(password);
     try{
      await env.DB.prepare("INSERT INTO registration_requests(client_name,mobile,plan_days,plan_amount,login_id,password_hash,status,created_at) VALUES(?,?,?,?,?,?,'pending',?)").bind(clientName,mobile,days,amount,loginId,hash,nowISO()).run();
     }catch(e){return json({error:"Registration સેવ થઈ શક્યું નથી. ફરી પ્રયાસ કરો."},500,request)}
@@ -107,15 +108,16 @@ export default {
      await env.DB.prepare("UPDATE registration_requests SET status='rejected',reviewed_at=? WHERE id=?").bind(nowISO(),id).run();
      return json({success:true,status:"rejected"},200,request);
     }
-    const existing=await env.DB.prepare("SELECT id FROM clients WHERE login_id=?").bind(req.login_id).first();
+    const loginId=String(req.mobile||req.login_id||"").replace(/\D/g,"");
+    const existing=await env.DB.prepare("SELECT id FROM clients WHERE login_id=?").bind(loginId).first();
     if(existing)return json({error:"આ Login ID પહેલેથી વપરાયેલ છે."},409,request);
     const linkHash=await sha256(randomToken(24));
     try{
      await env.DB.prepare(`INSERT INTO clients(client_name,login_id,password_hash,match_id,link_token_hash,status,payment_status,expires_at,mode,tournament_id,access_level,plan_days,plan_amount)
-      VALUES(?,?,?,?,?,'active','unpaid',?,'single','', 'demo',?,?)`).bind(req.client_name,req.login_id,req.password_hash,"0",linkHash,futureISO(3650),req.plan_days,req.plan_amount).run();
+      VALUES(?,?,?,?,?,'active','unpaid',?,'single','', 'locked',?,?)`).bind(req.client_name,loginId,await passwordHash("123456"),"0",linkHash,futureISO(3650),req.plan_days,req.plan_amount).run();
      await env.DB.prepare("UPDATE registration_requests SET status='accepted',reviewed_at=? WHERE id=?").bind(nowISO(),id).run();
     }catch(e){return json({error:"Client બનાવવામાં સમસ્યા આવી: "+String(e.message||e)},500,request)}
-    return json({success:true,status:"accepted",access_level:"demo"},200,request);
+    return json({success:true,status:"accepted",access_level:"locked",login_id:loginId},200,request);
    }
 
    if(path==="/admin/clients"&&method==="GET"){
@@ -126,8 +128,8 @@ export default {
 
    if(path==="/admin/clients"&&method==="POST"){
     const denied=await requireAdmin(request,env);if(denied)return denied;
-    const data=await body(request),clientName=String(data.client_name||"").trim(),loginId=String(data.login_id||"").trim(),password=String(data.password||""),matchId=String(data.match_id||"0").trim(),mode=data.mode==="tournament"?"tournament":"single",tournamentId=String(data.tournament_id||"").trim(),duration=Number(data.duration_days||1),payment=data.payment_status==="paid"?"paid":"unpaid";
-    if(!clientName||!loginId||!password)return json({error:"બધી વિગતો ભરવી જરૂરી છે."},400,request);
+    const data=await body(request),clientName=String(data.client_name||"").trim(),loginId=String(data.login_id||"").replace(/\D/g,""),password="123456",matchId=String(data.match_id||"0").trim(),mode=data.mode==="tournament"?"tournament":"single",tournamentId=String(data.tournament_id||"").trim(),duration=Number(data.duration_days||1),payment=data.payment_status==="paid"?"paid":"unpaid";
+    if(!clientName||!/^\d{10}$/.test(loginId))return json({error:"નામ અને 10 અંકનો મોબાઇલ નંબર જરૂરી છે."},400,request);
     if(mode==="single"&&!/^\d+$/.test(matchId))return json({error:"Match ID numeric હોવો જોઈએ."},400,request);
     if(mode==="tournament"&&!/^\d+$/.test(tournamentId))return json({error:"Tournament ID numeric હોવો જોઈએ."},400,request);
     if(![1,2,7,15,30].includes(duration))return json({error:"Invalid duration"},400,request);
@@ -149,7 +151,7 @@ export default {
      if(payment==="paid"&&Number(client.plan_days||0)>0){
       await env.DB.prepare("UPDATE clients SET payment_status='paid',access_level='full',expires_at=? WHERE id=?").bind(futureISO(client.plan_days),id).run();
      }else if(payment==="unpaid"&&Number(client.plan_days||0)>0){
-      await env.DB.prepare("UPDATE clients SET payment_status='unpaid',access_level='demo' WHERE id=?").bind(id).run();
+      await env.DB.prepare("UPDATE clients SET payment_status='unpaid',access_level='locked' WHERE id=?").bind(id).run();
      }else await env.DB.prepare("UPDATE clients SET payment_status=? WHERE id=?").bind(payment,id).run();
     }else if(action==="extend"){
      const days=Number(data.days);if(![1,2,7,15,30,180,365].includes(days))return json({error:"Invalid extension days"},400,request);
@@ -170,7 +172,7 @@ export default {
     if(!loginId||!password)return json({error:"Login ID અને Password લખો."},400,request);
     const client=await env.DB.prepare("SELECT * FROM clients WHERE login_id=?").bind(loginId).first();
     if(!client){
-     const reg=await env.DB.prepare("SELECT status FROM registration_requests WHERE login_id=?").bind(loginId).first();
+     const reg=await env.DB.prepare("SELECT status FROM registration_requests WHERE mobile=? OR login_id=? ORDER BY id DESC LIMIT 1").bind(loginId,loginId).first();
      if(reg?.status==="pending")return json({error:"તમારી અરજી Adminની મંજૂરી માટે બાકી છે."},403,request);
      if(reg?.status==="rejected")return json({error:"તમારી Registration મંજૂર થઈ નથી. Adminનો સંપર્ક કરો."},403,request);
      return json({error:"Login ID અથવા Password ખોટો છે."},401,request);
@@ -185,7 +187,7 @@ export default {
 
    if(path==="/client/settings"&&method==="POST"){
     const client=await clientBySession(request,env);if(!client)return json({error:"Login expired. ફરી Login કરો."},401,request);
-    if(client.access_level==="demo")return json({error:"Free Demoમાં Settings બંધ છે. Full Plan સક્રિય કરાવો."},403,request);
+    if(client.access_level!=="full")return json({error:"તમારું Payment હજી Admin દ્વારા સક્રિય થયું નથી."},403,request);
     const data=await body(request),mode=data.mode==="tournament"?"tournament":"single";
     if(mode==="single"){
      const matchId=String(data.match_id||"").trim();if(!/^\d+$/.test(matchId)||matchId==="0")return json({error:"યોગ્ય Numeric Match ID લખો."},400,request);
@@ -201,7 +203,7 @@ export default {
 
    if(path==="/client/match"&&method==="POST"){
     const client=await clientBySession(request,env);if(!client)return json({error:"Login expired. ફરી Login કરો."},401,request);
-    if(client.access_level==="demo")return json({error:"Free Demoમાં Match ID સેટ કરી શકાતો નથી."},403,request);
+    if(client.access_level!=="full")return json({error:"Payment થયા પછી Match ID સેટ કરી શકશો."},403,request);
     const data=await body(request),matchId=String(data.match_id||"").trim();if(!/^\d+$/.test(matchId)||matchId==="0")return json({error:"યોગ્ય Numeric Match ID લખો."},400,request);
     await env.DB.prepare("UPDATE clients SET match_id=?,mode='single' WHERE id=?").bind(matchId,client.id).run();
     return json({success:true,match_id:matchId,mode:"single"},200,request);
@@ -216,7 +218,7 @@ export default {
    if(access){privateClient=await clientByOldAccess(request,env,access);if(!privateClient)return json({error:"જૂની Client Link અમાન્ય છે અથવા Login ફરી કરવું પડશે."},403,request)}
    else if(sessionParam||hasBearer){privateClient=await clientBySession(request,env);if(!privateClient)return json({error:"Client Session પૂરી થઈ ગઈ છે. ફરી Login કરો."},403,request)}
    if(privateClient){
-    if(privateClient.access_level==="demo")return json({error:"Real CricHeroes Score માટે Payment અને Plan સક્રિય કરાવો."},403,request);
+    if(privateClient.access_level!=="full")return json({error:"CricHeroes Score માટે Admin પાસેથી Payment સક્રિય કરાવો."},403,request);
     const requestedId=path.match(/^\/(\d+)$/)?.[1]||path.match(/^\/sc\/(\d+)$/)?.[1]||path.match(/^\/cm\/(\d+)$/)?.[1]||url.searchParams.get("id");
     if(requestedId&&String(requestedId)!==String(privateClient.match_id))return json({error:"આ Match ID તમારા Account માટે માન્ય નથી."},403,request);
    }
