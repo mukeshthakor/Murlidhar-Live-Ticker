@@ -3,7 +3,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="Murlidhar Live Ticker"
+        android:label="Murlidhar Score Live Ticker"
         android:icon="@drawable/ic_launcher"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
