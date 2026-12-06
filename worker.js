@@ -99,7 +99,7 @@ export default {
    // CUSTOMER SELF REGISTRATION: credentials generated once and returned to applicant
    if(path==="/client/register"&&method==="POST"){
     const data=await body(request),clientName=String(data.client_name||"").trim(),mobile=String(data.mobile||"").replace(/\D/g,""),password=String(data.password||""),days=Number(data.plan_days),amount=Number(data.plan_amount);
-    if(!clientName||clientName.length>80||!/^\d{10}$/.test(mobile)||!PLANS[days]||PLANS[days]!==amount)return json({error:"નામ, 10 અંકનો મોબાઇલ નંબર અને યોગ્ય પ્લાન પસંદ કરો."},400,request);
+    if(!clientName||clientName.length>80||!/^\d{10}$/.test(mobile)||password.length<6||password.length>72||!PLANS[days]||PLANS[days]!==amount)return json({error:"નામ, 10 અંકનો મોબાઇલ નંબર, ઓછામાં ઓછા 6 અક્ષરનો Password અને યોગ્ય પ્લાન પસંદ કરો."},400,request);
     const existing=await env.DB.prepare("SELECT id,status FROM registration_requests WHERE mobile=? OR login_id=? ORDER BY id DESC LIMIT 1").bind(mobile,mobile).first();
     if(existing&&existing.status==="pending")return json({error:"આ મોબાઇલ નંબરની અરજી પહેલેથી Pending છે."},409,request);
     const existingClient=await env.DB.prepare("SELECT id FROM clients WHERE login_id=?").bind(mobile).first();
