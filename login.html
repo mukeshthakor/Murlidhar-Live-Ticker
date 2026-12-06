@@ -23,11 +23,12 @@ button:disabled{opacity:.6}
 <div class="panel">
 <h2>MURLIDHAR SCORE LIVE TICKER</h2>
 <p>Client Login</p>
-<input id="login" type="tel" inputmode="numeric" placeholder="Mobile Number" autocomplete="username">
+<input id="login" type="tel" inputmode="numeric" placeholder="Login ID" autocomplete="username">
 <input id="password" type="password" placeholder="Password" autocomplete="current-password">
 <div class="login-actions">
 <button id="submit">CLIENT LOGIN</button>
 </div>
+<a class="admin-link" href="./register.html" style="text-align:center">નવું એકાઉન્ટ બનાવો / Registration</a>
 <a class="admin-link" href="./admin.html">Admin Login</a>
 <div id="msg"></div>
 </div>
@@ -37,7 +38,7 @@ const msg=document.getElementById("msg");
 document.getElementById("submit").onclick=async()=>{
   const login_id=document.getElementById("login").value.trim();
   const password=document.getElementById("password").value;
-  if(!login_id||!password){msg.textContent="મોબાઇલ નંબર અને Password લખો.";return;}
+  if(!login_id||!password){msg.textContent="Login ID અને Password લખો.";return;}
   msg.textContent="Please wait...";
   document.getElementById("submit").disabled=true;
   try{
