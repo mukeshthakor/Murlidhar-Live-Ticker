@@ -100,13 +100,17 @@ export default {
    if(path==="/client/register"&&method==="POST"){
     const data=await body(request),clientName=String(data.client_name||"").trim(),mobile=String(data.mobile||"").replace(/\D/g,""),days=Number(data.plan_days),amount=Number(data.plan_amount);
     if(!clientName||clientName.length>80||!/^\d{10}$/.test(mobile)||!PLANS[days]||PLANS[days]!==amount)return json({error:"નામ, 10 અંકનો મોબાઇલ નંબર અને યોગ્ય પ્લાન પસંદ કરો."},400,request);
-    const existing=await env.DB.prepare("SELECT id FROM registration_requests WHERE mobile=? AND status='pending'").bind(mobile).first();
-    if(existing)return json({error:"આ મોબાઇલ નંબરની અરજી પહેલેથી Pending છે."},409,request);
+    const existing=await env.DB.prepare("SELECT id,status FROM registration_requests WHERE mobile=? OR login_id=? ORDER BY id DESC LIMIT 1").bind(mobile,mobile).first();
+    if(existing&&existing.status==="pending")return json({error:"આ મોબાઇલ નંબરની અરજી પહેલેથી Pending છે."},409,request);
     const existingClient=await env.DB.prepare("SELECT id FROM clients WHERE login_id=?").bind(mobile).first();
     if(existingClient)return json({error:"આ મોબાઇલ નંબર પહેલેથી એકાઉન્ટ તરીકે વપરાય છે. Adminનો સંપર્ક કરો."},409,request);
     const loginId=mobile,password="123456",hash=await passwordHash(password);
     try{
-     await env.DB.prepare("INSERT INTO registration_requests(client_name,mobile,plan_days,plan_amount,login_id,password_hash,status,created_at) VALUES(?,?,?,?,?,?,'pending',?)").bind(clientName,mobile,days,amount,loginId,hash,nowISO()).run();
+     if(existing){
+      await env.DB.prepare("UPDATE registration_requests SET client_name=?,mobile=?,plan_days=?,plan_amount=?,login_id=?,password_hash=?,status='pending',created_at=?,reviewed_at='' WHERE id=?").bind(clientName,mobile,days,amount,loginId,hash,nowISO(),existing.id).run();
+     }else{
+      await env.DB.prepare("INSERT INTO registration_requests(client_name,mobile,plan_days,plan_amount,login_id,password_hash,status,created_at) VALUES(?,?,?,?,?,?,'pending',?)").bind(clientName,mobile,days,amount,loginId,hash,nowISO()).run();
+     }
     }catch(e){return json({error:"Registration Database Error: "+String(e.message||e)},500,request)}
     return json({success:true,status:"pending",login_id:loginId,password},200,request);
    }
