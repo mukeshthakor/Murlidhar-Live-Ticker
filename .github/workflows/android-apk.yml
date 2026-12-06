@@ -32,6 +32,7 @@ jobs:
           gradle-version: "8.9"
 
       - name: Build installable APK
+        working-directory: android
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
