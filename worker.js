@@ -170,12 +170,19 @@ export default {
    if(path==="/client/login"&&method==="POST"){
     const data=await body(request),loginId=String(data.login_id||"").trim(),password=String(data.password||"");
     if(!loginId||!password)return json({error:"Login ID અને Password લખો."},400,request);
-    const client=await env.DB.prepare("SELECT * FROM clients WHERE login_id=?").bind(loginId).first();
+    let client=await env.DB.prepare("SELECT * FROM clients WHERE login_id=?").bind(loginId).first();
     if(!client){
-     const reg=await env.DB.prepare("SELECT status FROM registration_requests WHERE mobile=? OR login_id=? ORDER BY id DESC LIMIT 1").bind(loginId,loginId).first();
-     if(reg?.status==="pending")return json({error:"તમારી અરજી Adminની મંજૂરી માટે બાકી છે."},403,request);
-     if(reg?.status==="rejected")return json({error:"તમારી Registration મંજૂર થઈ નથી. Adminનો સંપર્ક કરો."},403,request);
-     return json({error:"Login ID અથવા Password ખોટો છે."},401,request);
+     const reg=await env.DB.prepare("SELECT * FROM registration_requests WHERE mobile=? OR login_id=? ORDER BY id DESC LIMIT 1").bind(loginId,loginId).first();
+     if(!reg||reg.status==="rejected")return json({error:"Login ID અથવા Password ખોટો છે."},401,request);
+     if(!(await checkPassword(password,reg.password_hash)))return json({error:"Login ID અથવા Password ખોટો છે."},401,request);
+     const linkHash=await sha256(randomToken(24));
+     try{
+      await env.DB.prepare(`INSERT INTO clients(client_name,login_id,password_hash,match_id,link_token_hash,status,payment_status,expires_at,mode,tournament_id,access_level,plan_days,plan_amount)
+       VALUES(?,?,?,?,?,'active','unpaid',?,'single','', 'locked',?,?)`).bind(reg.client_name,loginId,reg.password_hash,"0",linkHash,futureISO(3650),reg.plan_days,reg.plan_amount).run();
+     }catch(e){}
+     client=await env.DB.prepare("SELECT * FROM clients WHERE login_id=?").bind(loginId).first();
+     if(!client)return json({error:"તમારું Account બનાવી શકાયું નથી. Adminનો સંપર્ક કરો."},500,request);
+     await env.DB.prepare("UPDATE registration_requests SET status='accepted',reviewed_at=? WHERE id=?").bind(nowISO(),reg.id).run();
     }
     if(client.status!=="active")return json({error:"તમારો Access બંધ કરવામાં આવ્યો છે."},403,request);
     if(new Date(client.expires_at).getTime()<=Date.now())return json({error:"તમારી Subscription પૂરી થઈ ગઈ છે."},403,request);
