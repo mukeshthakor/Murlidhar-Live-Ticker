@@ -27,7 +27,7 @@ a{color:#93c5fd}
 <h2>Murlidhar Score Live</h2>
 <button class="blue" style="min-width:220px;padding:16px;margin:10px" onclick="openAdminView('createView')">➕ નવો ક્લાયન્ટ ઉમેરો</button>
 <button class="good" style="min-width:220px;padding:16px;margin:10px" onclick="openAdminView('listView')">👥 ક્લાયન્ટ લિસ્ટ</button>
-<button class="blue" style="min-width:220px;padding:16px;margin:10px" onclick="openAdminView('registrationView')">📝 નવી Registration / Pending</button>
+
 </div>
 <section class="panel hidden" id="createView">
 <button class="secondary" onclick="openAdminView('dashboardHome')">← Dashboard પર પાછા જાઓ</button>
@@ -40,50 +40,17 @@ a{color:#93c5fd}
 <div class="top"><h2>👥 Client List</h2><span class="muted" id="countText"></span></div>
 <input id="searchBox" placeholder="નામ અથવા Login ID થી શોધો..."><div id="clients"></div><div class="msg" id="listMsg"></div>
 </section>
-<section class="panel hidden" id="registrationView">
-<button class="secondary" onclick="openAdminView('dashboardHome')">← Dashboard પર પાછા જાઓ</button>
-<div class="top"><h2>📝 Registration Requests</h2><span class="muted" id="requestCount"></span></div>
-<div id="registrations"></div><div class="msg" id="registrationMsg"></div>
-</section>
+
 </section></main>
 <script>
 const API="https://still-mountain-eabafalling-sky-16a1-murlidhar-live-score.vcosardarpura.workers.dev";
 let token=sessionStorage.getItem("murlidhar_admin_token")||"", allClients=[];
 const $=id=>document.getElementById(id);
 async function api(path,method="GET",data=null){const opt={method,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"}};if(data)opt.body=JSON.stringify(data);const r=await fetch(API+path,opt);const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d}
-function openAdminView(view){["dashboardHome","createView","listView","registrationView"].forEach(id=>$(id).classList.add("hidden"));$(view).classList.remove("hidden");if(view==="listView")load();if(view==="registrationView")loadRegistrations()}
+function openAdminView(view){["dashboardHome","createView","listView"].forEach(id=>$(id).classList.add("hidden"));$(view).classList.remove("hidden");if(view==="listView")load();if(view==="registrationView")loadRegistrations()}
 function show(){ $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("topActions").classList.remove("hidden");openAdminView("dashboardHome")}
 $("loginBtn").onclick=async()=>{try{$("loginMsg").textContent="Checking...";const r=await fetch(API+"/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("adminPass").value})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Login failed");token=d.token;sessionStorage.setItem("murlidhar_admin_token",token);show()}catch(e){$("loginMsg").textContent=e.message}};
 $("createBtn").onclick=async()=>{try{$("createMsg").textContent="Creating...";const d=await api("/admin/clients","POST",{client_name:$("clientName").value.trim(),login_id:$("clientLogin").value.trim(),password:$("clientPassword").value,match_id:"0",duration_days:Number($("duration").value),payment_status:$("payment").value});$("createMsg").textContent="Client successfully created."; $("newLink").innerHTML="<p>Client page: <a href='https://mukeshthakor.github.io/Murlidhar-Live-Ticker/login.html' target='_blank' rel='noopener'>OPEN CLIENT PAGE</a></p>";$("clientName").value=$("clientLogin").value=$("clientPassword").value="";load()}catch(e){$("createMsg").textContent=e.message}};
-
-async function loadRegistrations(){
- try{
-  $("registrationMsg").textContent="Loading...";
-  const d=await api("/admin/registrations");
-  const items=d.registrations||[];
-  $("requestCount").textContent=items.length+" Requests";
-  const box=$("registrations");box.innerHTML="";
-  if(!items.length){box.textContent="હાલ કોઈ Pending Registration નથી.";$("registrationMsg").textContent="";return}
-  for(const x of items){
-   const el=document.createElement("article");el.className="client";
-   const h=document.createElement("strong");h.textContent=x.client_name+" — "+x.mobile;
-   const info=document.createElement("div");info.className="muted";info.style.lineHeight="1.8";
-   info.textContent="Plan: "+x.plan_days+" દિવસ | કિંમત: ₹"+x.plan_amount+" | સ્થિતિ: "+x.status+" | તારીખ: "+(x.created_at||"-");
-   el.append(h,info);
-   const actions=document.createElement("div");actions.className="actions";
-   const b1=document.createElement("button");b1.className="good";b1.textContent="ACCEPT — મંજૂર કરો";b1.onclick=()=>reviewRegistration(x.id,"accept");
-   const b2=document.createElement("button");b2.className="danger";b2.textContent="REJECT";b2.onclick=()=>reviewRegistration(x.id,"reject");
-   actions.append(b1,b2);el.append(actions);box.append(el);
-  }
-  $("registrationMsg").textContent="Pending અરજીઓ: "+items.length;
- }catch(e){$("registrationMsg").textContent=e.message}
-}
-async function reviewRegistration(id,action){
- const msg=action==="accept"?"આ Registration મંજૂર કરવી છે? Login ID મોબાઇલ નંબર અને Password 123456 રહેશે.":"આ Registration Reject કરવી છે?";
- if(!confirm(msg))return;
- try{await api("/admin/registration/action","POST",{id,action});await loadRegistrations()}
- catch(e){alert(e.message)}
-}
 
 async function act(id,action,extra={}){try{await api("/admin/client/action","POST",{id,action,...extra});await load()}catch(e){alert(e.message)}}
 async function load(){try{$("listMsg").textContent="Loading...";const d=await api("/admin/clients");allClients=d.clients||[];const now=Date.now();const expired=c=>new Date(c.expires_at).getTime()<=now;
