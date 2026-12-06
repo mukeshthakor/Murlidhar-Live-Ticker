@@ -31,8 +31,26 @@ button:disabled{opacity:.6}
 <a class="admin-link" href="./register.html" style="text-align:center">નવું એકાઉન્ટ બનાવો / Registration</a>
 <a class="admin-link" href="./admin.html">Admin Login</a>
 <div id="msg"></div>
+<section id="registration-payment" style="display:none;margin-top:18px;padding:14px;border-radius:12px;background:#fff;color:#172033;text-align:center">
+<h3 style="margin:0 0 8px;color:#5b239b">Registration Payment</h3>
+<p id="payment-summary" style="color:#334155"></p>
+<img src="https://mukeshthakor.github.io/Murlidhar-Live-Ticker/payment-qr.png.jpeg" alt="PhonePe Payment QR Code" style="display:block;width:100%;max-width:300px;height:auto;margin:12px auto;border-radius:8px">
+<p style="color:#334155">QR Scan કરીને Payment કરો અને Screenshot Adminને WhatsApp પર મોકલો.</p>
+<a id="payment-whatsapp" href="#" target="_blank" rel="noopener" style="display:block;padding:13px;border-radius:9px;background:#25D366;color:#062b17;font-weight:bold;text-decoration:none">WhatsApp પર Payment Screenshot મોકલો</a>
+<p style="color:#92400e;font-size:12px">Admin Payment ચકાસ્યા પછી તમારું Account સક્રિય કરશે.</p>
+</section>
 </div>
 <script>
+const paymentInfo=sessionStorage.getItem("murlidhar_payment_after_registration");
+if(paymentInfo){
+ try{
+  const p=JSON.parse(paymentInfo);
+  document.getElementById("registration-payment").style.display="block";
+  document.getElementById("payment-summary").textContent="નમસ્તે "+p.name+" — "+p.days+" દિવસનો પ્લાન: ₹"+p.amount;
+  const message="નમસ્તે Murlidhar Live Studio, મેં Ticker માટે Registration કર્યું છે. મારું નામ: "+p.name+" અને મોબાઇલ નંબર: "+p.mobile+". મેં Payment કર્યું છે. Payment Screenshot મોકલું છું. કૃપા કરીને મારું Account સક્રિય કરો.";
+  document.getElementById("payment-whatsapp").href="https://wa.me/919537901739?text="+encodeURIComponent(message);
+ }catch(e){}
+}
 const WORKER="https://still-mountain-eabafalling-sky-16a1-murlidhar-live-score.vcosardarpura.workers.dev";
 const msg=document.getElementById("msg");
 document.getElementById("submit").onclick=async()=>{
