@@ -469,10 +469,6 @@ body.theme-2023 .pill .sc .ov{font-size:var(--ov); color:#fff;
   }
   applyBg(q.get("bg") || (location.hash ? location.hash.slice(1) : ""));
 
-  if (q.get("demo")==="1")
-    document.body.style.background =
-      "radial-gradient(120% 90% at 50% 0%, #2f5d33 0%, #16331b 55%, #0a1a0d 100%)";
-
   // ---- local team-logo manifest ----
   var LOGOS = {};
   function norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
