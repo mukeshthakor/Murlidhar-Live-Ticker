@@ -133,7 +133,7 @@ export default {
     const linkHash=await sha256(randomToken(24));
     try{
      await env.DB.prepare(`INSERT INTO clients(client_name,login_id,password_hash,match_id,link_token_hash,status,payment_status,expires_at,mode,tournament_id,access_level,plan_days,plan_amount)
-      VALUES(?,?,?,?,?,'active','unpaid',?,'single','', 'locked',?,?)`).bind(req.client_name,loginId,await passwordHash("123456"),"0",linkHash,futureISO(3650),req.plan_days,req.plan_amount).run();
+      VALUES(?,?,?,?,?,'active','unpaid',?,'single','', 'locked',?,?)`).bind(req.client_name,loginId,req.password_hash,"0",linkHash,futureISO(3650),req.plan_days,req.plan_amount).run();
      await env.DB.prepare("UPDATE registration_requests SET status='accepted',reviewed_at=? WHERE id=?").bind(nowISO(),id).run();
     }catch(e){return json({error:"Client બનાવવામાં સમસ્યા આવી: "+String(e.message||e)},500,request)}
     return json({success:true,status:"accepted",access_level:"locked",login_id:loginId},200,request);
