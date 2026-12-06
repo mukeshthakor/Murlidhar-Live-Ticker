@@ -35,6 +35,16 @@ class MainActivity : Activity() {
                 val uri = request.url
                 return uri.scheme != "https" || (uri.host != appHost && uri.host != "still-mountain-eabafalling-sky-16a1-murlidhar-live-score.vcosardarpura.workers.dev")
             }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                super.onPageFinished(view, url)
+                // The client portal uses window.open() for Open Ticker.
+                // Keep that navigation inside the app's WebView.
+                view.evaluateJavascript(
+                    "(function(){window.open=function(u){if(u){window.location.href=u;}return window;};})();",
+                    null
+                )
+            }
         }
         setContentView(webView)
 
