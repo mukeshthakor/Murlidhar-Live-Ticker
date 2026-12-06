@@ -33,14 +33,19 @@ async function ensureClientSchema(env){
 }
 async function ensureRegistrationTable(env){
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS registration_requests(
-  id INTEGER PRIMARY KEY AUTOINCREMENT,client_name TEXT NOT NULL,mobile TEXT NOT NULL,
-  plan_days INTEGER NOT NULL,plan_amount INTEGER NOT NULL,login_id TEXT NOT NULL DEFAULT '',
+  id INTEGER PRIMARY KEY AUTOINCREMENT,client_name TEXT NOT NULL DEFAULT '',
+  mobile TEXT NOT NULL DEFAULT '',plan_days INTEGER NOT NULL DEFAULT 1,
+  plan_amount INTEGER NOT NULL DEFAULT 500,login_id TEXT NOT NULL DEFAULT '',
   password_hash TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',
   created_at TEXT NOT NULL DEFAULT '',reviewed_at TEXT DEFAULT ''
  )`).run();
  const info=await env.DB.prepare("PRAGMA table_info(registration_requests)").all();
  const names=(info.results||[]).map(c=>c.name);
  const migrations=[
+  ["client_name","ALTER TABLE registration_requests ADD COLUMN client_name TEXT NOT NULL DEFAULT ''"],
+  ["mobile","ALTER TABLE registration_requests ADD COLUMN mobile TEXT NOT NULL DEFAULT ''"],
+  ["plan_days","ALTER TABLE registration_requests ADD COLUMN plan_days INTEGER NOT NULL DEFAULT 1"],
+  ["plan_amount","ALTER TABLE registration_requests ADD COLUMN plan_amount INTEGER NOT NULL DEFAULT 500"],
   ["login_id","ALTER TABLE registration_requests ADD COLUMN login_id TEXT NOT NULL DEFAULT ''"],
   ["password_hash","ALTER TABLE registration_requests ADD COLUMN password_hash TEXT NOT NULL DEFAULT ''"],
   ["status","ALTER TABLE registration_requests ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'"],
@@ -52,7 +57,6 @@ async function ensureRegistrationTable(env){
  const legacy=await env.DB.prepare("SELECT id FROM registration_requests WHERE password_hash='' OR password_hash IS NULL").all();
  const defaultHash=await passwordHash("123456");
  for(const row of (legacy.results||[]))await env.DB.prepare("UPDATE registration_requests SET password_hash=? WHERE id=?").bind(defaultHash,row.id).run();
- await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_registration_requests_login_id ON registration_requests(login_id)").run();
 }
 async function ensureAdminTable(env){await env.DB.prepare(`CREATE TABLE IF NOT EXISTS admin_sessions(id INTEGER PRIMARY KEY AUTOINCREMENT,token_hash TEXT NOT NULL UNIQUE,expires_at TEXT NOT NULL)`).run()}
 async function adminOK(request,env){
@@ -103,7 +107,7 @@ export default {
     const loginId=mobile,password="123456",hash=await passwordHash(password);
     try{
      await env.DB.prepare("INSERT INTO registration_requests(client_name,mobile,plan_days,plan_amount,login_id,password_hash,status,created_at) VALUES(?,?,?,?,?,?,'pending',?)").bind(clientName,mobile,days,amount,loginId,hash,nowISO()).run();
-    }catch(e){return json({error:"Registration સેવ થઈ શક્યું નથી. ફરી પ્રયાસ કરો."},500,request)}
+    }catch(e){return json({error:"Registration Database Error: "+String(e.message||e)},500,request)}
     return json({success:true,status:"pending",login_id:loginId,password},200,request);
    }
 
