@@ -158,7 +158,7 @@ export default {
      const oldExpiry=new Date(client.expires_at).getTime(),base=Math.max(oldExpiry,Date.now()),newExpiry=new Date(base+days*86400000).toISOString();
      await env.DB.prepare("UPDATE clients SET expires_at=? WHERE id=?").bind(newExpiry,id).run();
     }else if(action==="password"){
-     const p=String(data.password||"");if(p.length<6)return json({error:"Password ઓછામાં ઓછા 6 અક્ષરનો હોવો જોઈએ."},400,request);
+     const p="123456";
      await env.DB.prepare("DELETE FROM sessions WHERE client_id=?").bind(id).run();
      await env.DB.prepare("UPDATE clients SET password_hash=? WHERE id=?").bind(await passwordHash(p),id).run();
     }else if(action==="delete"){
