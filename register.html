@@ -24,8 +24,8 @@ $("submit").onclick=async()=>{const name=$("name").value.trim(),mobile=$("mobile
 if(!name||!/^\d{10}$/.test(mobile)||!prices[days]){$("msg").textContent="નામ, 10 અંકનો મોબાઇલ નંબર અને પ્લાન પસંદ કરો.";return}
 $("submit").disabled=true;$("msg").textContent="Registration મોકલાઈ રહી છે...";
 try{const r=await fetch(API+"/client/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_name:name,mobile,plan_days:days,plan_amount:prices[days]})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Registration નિષ્ફળ");
-$("msg").innerHTML="તમારી અરજી મોકલાઈ ગઈ છે. Admin મંજૂરી આપે ત્યારબાદ Login કરી શકશો.";
-const box=document.createElement("div");box.className="credentials";box.textContent="Login ID (મોબાઇલ નંબર): "+mobile+"\nPassword: 123456\nAdmin મંજૂરી પછી Login કરો."; $("msg").appendChild(box);
+$("msg").innerHTML="Registration સફળ થયું! હવે તરત Login કરી શકો છો. Ticker Payment પછી Admin દ્વારા ચાલુ થશે.";
+const box=document.createElement("div");box.className="credentials";box.textContent="Login ID (મોબાઇલ નંબર): "+mobile+"\nPassword: 123456\nહવે Login કરો. Ticker Payment પછી ચાલુ થશે."; $("msg").appendChild(box);
 $("submit").textContent="REGISTRATION COMPLETE";
 }catch(e){$("msg").textContent=e.message;$("submit").disabled=false}};
 </script></body></html>
