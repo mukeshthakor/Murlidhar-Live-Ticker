@@ -106,11 +106,7 @@ export default {
     if(existingClient)return json({error:"આ મોબાઇલ નંબર પહેલેથી એકાઉન્ટ તરીકે વપરાય છે. Adminનો સંપર્ક કરો."},409,request);
     const loginId=mobile,password="123456",hash=await passwordHash(password);
     try{
-     if(existing){
-      await env.DB.prepare("UPDATE registration_requests SET client_name=?,mobile=?,plan_days=?,plan_amount=?,login_id=?,password_hash=?,status='pending',created_at=?,reviewed_at='' WHERE id=?").bind(clientName,mobile,days,amount,loginId,hash,nowISO(),existing.id).run();
-     }else{
-      await env.DB.prepare("INSERT INTO registration_requests(client_name,mobile,plan_days,plan_amount,login_id,password_hash,status,created_at) VALUES(?,?,?,?,?,?,'pending',?)").bind(clientName,mobile,days,amount,loginId,hash,nowISO()).run();
-     }
+     await env.DB.prepare("INSERT INTO registration_requests(client_name,mobile,plan_days,plan_amount,login_id,password_hash,status,created_at,reviewed_at) VALUES(?,?,?,?,?,?,'pending',?,'') ON CONFLICT(login_id) DO UPDATE SET client_name=excluded.client_name,mobile=excluded.mobile,plan_days=excluded.plan_days,plan_amount=excluded.plan_amount,password_hash=excluded.password_hash,status='pending',created_at=excluded.created_at,reviewed_at=''").bind(clientName,mobile,days,amount,loginId,hash,nowISO()).run();
     }catch(e){return json({error:"Registration Database Error: "+String(e.message||e)},500,request)}
     return json({success:true,status:"pending",login_id:loginId,password},200,request);
    }
