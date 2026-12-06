@@ -13,6 +13,7 @@ a{display:block;text-align:center;margin-top:15px;color:#9bc9f5}
 <h2>MURLIDHAR SCORE LIVE TICKER</h2><p>નવું એકાઉન્ટ બનાવવા માટે વિગતો ભરો. Registration પછી તરત Login કરી શકશો. Ticker Payment સક્રિય થયા પછી જ ખુલશે.</p>
 <input id="name" placeholder="તમારું નામ" maxlength="80">
 <input id="mobile" type="tel" inputmode="numeric" placeholder="મોબાઇલ નંબર (10 અંક)" maxlength="10">
+<input id="password" type="password" placeholder="તમારો Password બનાવો (ઓછામાં ઓછા 6 અક્ષર)" minlength="6" maxlength="72" autocomplete="new-password">
 <select id="plan"><option value="">પ્લાન પસંદ કરો</option>
 <option value="1">1 દિવસ — ₹500</option><option value="2">2 દિવસ — ₹700</option><option value="3">3 દિવસ — ₹900</option><option value="5">5 દિવસ — ₹1,000</option><option value="7">7 દિવસ — ₹1,200</option><option value="15">15 દિવસ — ₹2,000</option><option value="30">30 દિવસ — ₹3,000</option><option value="180">180 દિવસ — ₹4,000</option><option value="365">365 દિવસ — ₹5,000</option></select>
 <button id="submit">REGISTRATION મોકલો</button><div id="msg"></div><a href="./login.html">પહેલેથી એકાઉન્ટ છે? Login કરો</a>
@@ -20,10 +21,10 @@ a{display:block;text-align:center;margin-top:15px;color:#9bc9f5}
 const API="https://still-mountain-eabafalling-sky-16a1-murlidhar-live-score.vcosardarpura.workers.dev";
 const prices={1:500,2:700,3:900,5:1000,7:1200,15:2000,30:3000,180:4000,365:5000};
 const $=id=>document.getElementById(id);
-$("submit").onclick=async()=>{const name=$("name").value.trim(),mobile=$("mobile").value.trim(),days=Number($("plan").value);
+$("submit").onclick=async()=>{const name=$("name").value.trim(),mobile=$("mobile").value.trim(),password=$("password").value,days=Number($("plan").value);
 if(!name||!/^\d{10}$/.test(mobile)||!prices[days]){$("msg").textContent="નામ, 10 અંકનો મોબાઇલ નંબર અને પ્લાન પસંદ કરો.";return}
 $("submit").disabled=true;$("msg").textContent="Registration મોકલાઈ રહી છે...";
-try{const r=await fetch(API+"/client/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_name:name,mobile,plan_days:days,plan_amount:prices[days]})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Registration નિષ્ફળ");
+try{const r=await fetch(API+"/client/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_name:name,mobile,password,plan_days:days,plan_amount:prices[days]})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Registration નિષ્ફળ");
 sessionStorage.setItem("murlidhar_payment_after_registration",JSON.stringify({name,mobile,days,amount:prices[days]}));
 location.href="./login.html?payment=1";
 return;
