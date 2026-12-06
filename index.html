@@ -245,7 +245,6 @@ async function loadClient(){
    panel.innerHTML="";
    const title=document.createElement("h1");title.textContent="MURLIDHAR SCORE LIVE TICKER";title.style.color="#f4c45e";title.style.textAlign="center";
    const welcome=document.createElement("p");welcome.textContent="Welcome, "+d.client_name;welcome.style.textAlign="center";
-   const msg=document.createElement("div");msg.style.cssText="margin:24px 0;padding:22px;border:1px solid #d5a83e;border-radius:14px;background:#102238;color:#ffe27a;text-align:center;font-size:18px;font-weight:800";msg.textContent="તમારી Registration મંજૂર છે. Ticker ચાલુ કરવા માટે Adminને Payment કરો અને Account સક્રિય કરાવો.";
    const payment=document.createElement("section");
    payment.style.cssText="margin:18px 0;padding:16px;border:1px solid #8b65c7;border-radius:14px;background:#fff;color:#172033;text-align:center";
    const paymentTitle=document.createElement("h2");paymentTitle.textContent="PhonePe Payment QR";paymentTitle.style.cssText="margin:0 0 8px;color:#5b239b";
@@ -258,7 +257,7 @@ async function loadClient(){
    payment.append(paymentTitle,paymentText,qr,qrError,payInfo,wa);
    const contact=document.createElement("p");contact.textContent="Murlidhar Live Studio • +91 953790 1739";contact.style.textAlign="center";
    const logout=document.createElement("button");logout.className="logout";logout.textContent="LOGOUT";logout.style.width="100%";logout.onclick=()=>{sessionStorage.removeItem("murlidhar_client_token");sessionStorage.removeItem("murlidhar_match_id");location.replace("./login.html")};
-   panel.append(title,welcome,msg,payment,contact,logout);
+   panel.append(title,welcome,payment,contact,logout);
    status.textContent="Payment સક્રિય થાય ત્યાં સુધી Ticker બંધ છે.";
    return;
   }
