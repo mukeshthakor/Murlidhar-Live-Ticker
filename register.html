@@ -24,6 +24,9 @@ $("submit").onclick=async()=>{const name=$("name").value.trim(),mobile=$("mobile
 if(!name||!/^\d{10}$/.test(mobile)||!prices[days]){$("msg").textContent="નામ, 10 અંકનો મોબાઇલ નંબર અને પ્લાન પસંદ કરો.";return}
 $("submit").disabled=true;$("msg").textContent="Registration મોકલાઈ રહી છે...";
 try{const r=await fetch(API+"/client/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_name:name,mobile,plan_days:days,plan_amount:prices[days]})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Registration નિષ્ફળ");
+sessionStorage.setItem("murlidhar_payment_after_registration",JSON.stringify({name,mobile,days,amount:prices[days]}));
+location.href="./login.html?payment=1";
+return;
 document.querySelector("main").innerHTML = `
 <h2>MURLIDHAR SCORE LIVE TICKER</h2>
 <p style="color:#9ff0c9;font-weight:bold;font-size:16px">Registration સફળ થયું!</p>
