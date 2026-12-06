@@ -34,10 +34,25 @@ async function ensureClientSchema(env){
 async function ensureRegistrationTable(env){
  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS registration_requests(
   id INTEGER PRIMARY KEY AUTOINCREMENT,client_name TEXT NOT NULL,mobile TEXT NOT NULL,
-  plan_days INTEGER NOT NULL,plan_amount INTEGER NOT NULL,login_id TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',
-  created_at TEXT NOT NULL,reviewed_at TEXT DEFAULT ''
+  plan_days INTEGER NOT NULL,plan_amount INTEGER NOT NULL,login_id TEXT NOT NULL DEFAULT '',
+  password_hash TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL DEFAULT '',reviewed_at TEXT DEFAULT ''
  )`).run();
+ const info=await env.DB.prepare("PRAGMA table_info(registration_requests)").all();
+ const names=(info.results||[]).map(c=>c.name);
+ const migrations=[
+  ["login_id","ALTER TABLE registration_requests ADD COLUMN login_id TEXT NOT NULL DEFAULT ''"],
+  ["password_hash","ALTER TABLE registration_requests ADD COLUMN password_hash TEXT NOT NULL DEFAULT ''"],
+  ["status","ALTER TABLE registration_requests ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'"],
+  ["created_at","ALTER TABLE registration_requests ADD COLUMN created_at TEXT NOT NULL DEFAULT ''"],
+  ["reviewed_at","ALTER TABLE registration_requests ADD COLUMN reviewed_at TEXT DEFAULT ''"]
+ ];
+ for(const [name,sql] of migrations)if(!names.includes(name))await env.DB.prepare(sql).run();
+ await env.DB.prepare("UPDATE registration_requests SET login_id=mobile WHERE login_id='' OR login_id IS NULL").run();
+ const legacy=await env.DB.prepare("SELECT id FROM registration_requests WHERE password_hash='' OR password_hash IS NULL").all();
+ const defaultHash=await passwordHash("123456");
+ for(const row of (legacy.results||[]))await env.DB.prepare("UPDATE registration_requests SET password_hash=? WHERE id=?").bind(defaultHash,row.id).run();
+ await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_registration_requests_login_id ON registration_requests(login_id)").run();
 }
 async function ensureAdminTable(env){await env.DB.prepare(`CREATE TABLE IF NOT EXISTS admin_sessions(id INTEGER PRIMARY KEY AUTOINCREMENT,token_hash TEXT NOT NULL UNIQUE,expires_at TEXT NOT NULL)`).run()}
 async function adminOK(request,env){
