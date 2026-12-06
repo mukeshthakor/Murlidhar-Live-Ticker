@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="gu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Murlidhar Score Live Ticker - Registration</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:#081321;color:#eef6ff;font-family:Arial,sans-serif}
+.panel{width:100%;max-width:460px;padding:25px;border:1px solid #35516d;border-radius:18px;background:linear-gradient(145deg,#14263d,#0d1a2b);box-shadow:0 20px 60px #0008}
+h2{text-align:center;color:#f4c45e;margin:0 0 8px}p{text-align:center;color:#a9bdd4;font-size:13px;line-height:1.5}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #385875;border-radius:9px;background:#0b1a2b;color:white;font-size:15px}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#f5c85e;color:#142238;font-weight:900;cursor:pointer}
+a{display:block;text-align:center;margin-top:15px;color:#9bc9f5}
+#msg{margin-top:14px;line-height:1.6;white-space:pre-wrap;font-size:14px}
+.credentials{padding:12px;margin-top:12px;border:1px solid #267b66;border-radius:10px;background:#0d302d;color:#c7ffe5;word-break:break-word}
+</style></head><body><main class="panel">
+<h2>MURLIDHAR SCORE LIVE TICKER</h2><p>નવું એકાઉન્ટ બનાવવા માટે વિગતો ભરો. Admin મંજૂરી આપ્યા પછી Free Demo ખુલશે.</p>
+<input id="name" placeholder="તમારું નામ" maxlength="80">
+<input id="mobile" type="tel" inputmode="numeric" placeholder="મોબાઇલ નંબર (10 અંક)" maxlength="10">
+<select id="plan"><option value="">પ્લાન પસંદ કરો</option>
+<option value="1">1 દિવસ — ₹500</option><option value="2">2 દિવસ — ₹700</option><option value="3">3 દિવસ — ₹900</option><option value="5">5 દિવસ — ₹1,000</option><option value="7">7 દિવસ — ₹1,200</option><option value="15">15 દિવસ — ₹2,000</option><option value="30">30 દિવસ — ₹3,000</option><option value="180">180 દિવસ — ₹4,000</option><option value="365">365 દિવસ — ₹5,000</option></select>
+<button id="submit">REGISTRATION મોકલો</button><div id="msg"></div><a href="./login.html">પહેલેથી એકાઉન્ટ છે? Login કરો</a>
+</main><script>
+const API="https://still-mountain-eabafalling-sky-16a1-murlidhar-live-score.vcosardarpura.workers.dev";
+const prices={1:500,2:700,3:900,5:1000,7:1200,15:2000,30:3000,180:4000,365:5000};
+const $=id=>document.getElementById(id);
+$("submit").onclick=async()=>{const name=$("name").value.trim(),mobile=$("mobile").value.trim(),days=Number($("plan").value);
+if(!name||!/^\d{10}$/.test(mobile)||!prices[days]){$("msg").textContent="નામ, 10 અંકનો મોબાઇલ નંબર અને પ્લાન પસંદ કરો.";return}
+$("submit").disabled=true;$("msg").textContent="Registration મોકલાઈ રહી છે...";
+try{const r=await fetch(API+"/client/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_name:name,mobile,plan_days:days,plan_amount:prices[days]})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Registration નિષ્ફળ");
+$("msg").innerHTML="તમારી અરજી મોકલાઈ ગઈ છે. Admin મંજૂરી આપે ત્યારબાદ Login કરી શકશો.";
+const box=document.createElement("div");box.className="credentials";box.textContent="તમારો Login ID: "+d.login_id+"\nTemporary Password: "+d.password+"\nઆ વિગતો સાચવી રાખો. Password માત્ર આ વખતે બતાવવામાં આવે છે."; $("msg").appendChild(box);
+$("submit").textContent="REGISTRATION COMPLETE";
+}catch(e){$("msg").textContent=e.message;$("submit").disabled=false}};
+</script></body></html>
