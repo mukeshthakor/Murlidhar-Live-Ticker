@@ -240,6 +240,28 @@ async function loadClient(){
   savedMatchId=String(d.match_id||"");
   idInput.value=savedMatchId==="0"?"":savedMatchId;
   document.getElementById("welcome").textContent="Welcome, "+d.client_name;
+  if(d.access_level==="demo"){
+   document.querySelector(".panel").innerHTML=`
+   <header class="dashboard-header"><div class="brand-mark">ML</div><div class="brand-copy"><div class="eyebrow">MURLIDHAR LIVE STUDIO</div><h1>Free Demo Panel</h1><p>Welcome, ${d.client_name}</p></div><div class="secure-pill"><span></span> DEMO</div></header>
+   <div style="margin:22px 0 14px;padding:18px;border:1px solid #35d6a0;border-radius:14px;background:linear-gradient(120deg,#052b1b,#087443,#031b12);text-align:center">
+    <div style="font-size:12px;letter-spacing:2px;color:#b8f5d5;font-weight:900">MURLIDHAR FREE DEMO</div>
+    <div style="display:flex;justify-content:space-around;align-items:center;gap:12px;margin:18px 0;color:white">
+     <div><div style="font-size:20px;font-weight:900">DEODAR XI</div><div style="font-size:30px;font-weight:900">145/4</div></div>
+     <div style="font-size:14px;color:#ffe27a;font-weight:900">VS</div>
+     <div><div style="font-size:20px;font-weight:900">MURLIDHAR CC</div><div style="font-size:30px;font-weight:900">82/2</div></div>
+    </div>
+    <div style="font-size:14px;color:#d8fff0">Overs: 10.2 &nbsp; | &nbsp; CRR: 7.93 &nbsp; | &nbsp; Target: 146</div>
+   </div>
+   <div id="demoPromo" style="display:none;margin:12px 0;padding:17px;border:1px solid #f5c85e;border-radius:12px;background:#102238;color:#ffe27a;text-align:center;font-size:20px;font-weight:900">Murlidhar Score Live Ticker મેળવવા માટે Admin નો સંપર્ક કરો.<br><span style="font-size:16px;color:white">+91 953790 1739</span></div>
+   <div style="padding:13px;border:1px solid #35516d;border-radius:12px;background:#0b1a2b;color:#c8d8e8;text-align:center">આ Free Demo છે. સાચો CricHeroes Live Score મેળવવા માટે પ્લાન અને Payment સક્રિય કરાવો.</div>
+   <button id="demoLogout" class="logout" style="width:100%;margin-top:16px">LOGOUT</button>
+   <p class="note">Murlidhar Live Studio<br>Contact: +91 953790 1739</p>`;
+   const promo=document.getElementById("demoPromo");let promoTimer;
+   const showPromo=()=>{promo.style.display="block";setTimeout(()=>promo.style.display="none",5000)};
+   promoTimer=setInterval(showPromo,20000);
+   document.getElementById("demoLogout").onclick=()=>{clearInterval(promoTimer);sessionStorage.removeItem("murlidhar_client_token");sessionStorage.removeItem("murlidhar_match_id");location.replace("./login.html")};
+   return;
+  }
   status.textContent="તમારો Match ID અહીં સેટ કરો અને Save કરો.";
   update();
  }catch(e){
