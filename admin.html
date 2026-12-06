@@ -27,34 +27,37 @@ a{color:#93c5fd}
 <div class="top"><div><h1>MURLIDHAR LIVE</h1><div class="muted">Client Access Management • Admin Dashboard</div></div><div id="topActions" class="hidden"><button class="secondary" id="refreshBtn">Refresh</button><button class="danger" id="logoutBtn">Logout</button></div></div>
 <section class="panel" id="loginPanel"><h2>Admin Login</h2><input id="adminPass" type="password" placeholder="Admin Password" autocomplete="current-password"><button id="loginBtn">LOGIN</button><div class="msg" id="loginMsg"></div></section>
 <section id="dashboard" class="hidden">
-<div class="grid">
-<div class="stat"><div class="muted">Total Clients</div><div class="num" id="sTotal">0</div></div>
-<div class="stat"><div class="muted">Active</div><div class="num" id="sActive">0</div></div>
-<div class="stat"><div class="muted">Disabled</div><div class="num" id="sDisabled">0</div></div>
-<div class="stat"><div class="muted">Expired</div><div class="num" id="sExpired">0</div></div>
-<div class="stat"><div class="muted">Paid</div><div class="num" id="sPaid">0</div></div>
-<div class="stat"><div class="muted">Unpaid</div><div class="num" id="sUnpaid">0</div></div>
+<div id="dashboardHome" class="panel" style="text-align:center">
+<h2>Admin Dashboard</h2>
+<button class="blue" style="min-width:220px;padding:16px;margin:10px" onclick="openAdminView('createView')">➕ નવો ક્લાયન્ટ ઉમેરો</button>
+<button class="good" style="min-width:220px;padding:16px;margin:10px" onclick="openAdminView('listView')">👥 ક્લાયન્ટ લિસ્ટ</button>
 </div>
-<section class="panel"><h2>➕ નવો Client ઉમેરો</h2>
+<section class="panel hidden" id="createView">
+<button class="secondary" onclick="openAdminView('dashboardHome')">← Dashboard પર પાછા જાઓ</button>
+<h2>➕ નવો Client ઉમેરો</h2>
 <div class="formgrid"><input id="clientName" placeholder="Client Name"><input id="clientLogin" inputmode="numeric" placeholder="Mobile / Login ID"><input id="clientPassword" type="password" placeholder="New Password"><select id="duration"><option value="1">24 કલાક</option><option value="2">48 કલાક</option><option value="7">7 દિવસ</option><option value="15">15 દિવસ</option><option value="30">30 દિવસ</option></select><select id="payment"><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></div>
-<button id="createBtn">CREATE CLIENT</button><div class="msg" id="createMsg"></div><div id="newLink"></div></section>
-<section class="panel"><div class="top"><h2>👥 Client List</h2><span class="muted" id="countText"></span></div>
-<input id="searchBox" placeholder="નામ અથવા Login ID થી શોધો..."><div id="clients"></div><div class="msg" id="listMsg"></div></section>
+<button id="createBtn">CREATE CLIENT</button><div class="msg" id="createMsg"></div><div id="newLink"></div>
+</section>
+<section class="panel hidden" id="listView">
+<button class="secondary" onclick="openAdminView('dashboardHome')">← Dashboard પર પાછા જાઓ</button>
+<div class="top"><h2>👥 Client List</h2><span class="muted" id="countText"></span></div>
+<input id="searchBox" placeholder="નામ અથવા Login ID થી શોધો..."><div id="clients"></div><div class="msg" id="listMsg"></div>
+</section>
 </section></main>
 <script>
 const API="https://still-mountain-eabafalling-sky-16a1-murlidhar-live-score.vcosardarpura.workers.dev";
 let token=sessionStorage.getItem("murlidhar_admin_token")||"", allClients=[];
 const $=id=>document.getElementById(id);
 async function api(path,method="GET",data=null){const opt={method,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"}};if(data)opt.body=JSON.stringify(data);const r=await fetch(API+path,opt);const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d}
-function show(){ $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("topActions").classList.remove("hidden");load()}
+function openAdminView(view){["dashboardHome","createView","listView"].forEach(id=>$(id).classList.add("hidden"));$(view).classList.remove("hidden");if(view==="listView")load()}
+function show(){ $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("topActions").classList.remove("hidden");openAdminView("dashboardHome")}
 $("loginBtn").onclick=async()=>{try{$("loginMsg").textContent="Checking...";const r=await fetch(API+"/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("adminPass").value})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Login failed");token=d.token;sessionStorage.setItem("murlidhar_admin_token",token);show()}catch(e){$("loginMsg").textContent=e.message}};
 $("createBtn").onclick=async()=>{try{$("createMsg").textContent="Creating...";const d=await api("/admin/clients","POST",{client_name:$("clientName").value.trim(),login_id:$("clientLogin").value.trim(),password:$("clientPassword").value,match_id:"0",duration_days:Number($("duration").value),payment_status:$("payment").value});$("createMsg").textContent="Client successfully created."; $("newLink").innerHTML="<p>Client page: <a href='https://mukeshthakor.github.io/Murlidhar-Live-Ticker/login.html' target='_blank' rel='noopener'>OPEN CLIENT PAGE</a></p>";$("clientName").value=$("clientLogin").value=$("clientPassword").value="";load()}catch(e){$("createMsg").textContent=e.message}};
 async function act(id,action,extra={}){try{await api("/admin/client/action","POST",{id,action,...extra});await load()}catch(e){alert(e.message)}}
 async function load(){try{$("listMsg").textContent="Loading...";const d=await api("/admin/clients");allClients=d.clients||[];const now=Date.now();const expired=c=>new Date(c.expires_at).getTime()<=now;
-$("sTotal").textContent=allClients.length;$("sActive").textContent=allClients.filter(c=>c.status==="active"&&!expired(c)).length;$("sDisabled").textContent=allClients.filter(c=>c.status!=="active").length;$("sExpired").textContent=allClients.filter(expired).length;$("sPaid").textContent=allClients.filter(c=>c.payment_status==="paid").length;$("sUnpaid").textContent=allClients.filter(c=>c.payment_status!=="paid").length;$("countText").textContent=allClients.length+" Clients";render()}catch(e){$("listMsg").textContent=e.message}}
+$("countText").textContent=allClients.length+" Clients";render()}catch(e){$("listMsg").textContent=e.message}}
 function render(){const q=$("searchBox").value.toLowerCase();const box=$("clients");box.innerHTML="";const list=allClients.filter(c=>(c.client_name+" "+c.login_id+" "+c.match_id).toLowerCase().includes(q));if(!list.length){box.textContent="કોઈ Client મળ્યો નથી.";return}for(const c of list){const isExp=new Date(c.expires_at).getTime()<=Date.now();const el=document.createElement("article");el.className="client";const head=document.createElement("div");head.className="clienthead";const name=document.createElement("strong");name.textContent=c.client_name+" (#"+c.id+")";const tags=document.createElement("div");tags.innerHTML='<span class="tag '+(c.status==="active"?"active":"disabled")+'">'+c.status.toUpperCase()+'</span><span class="tag">'+(c.payment_status||"unpaid").toUpperCase()+'</span>'+(isExp?'<span class="tag expired">EXPIRED</span>':"");head.append(name,tags);const info=document.createElement("div");info.className="muted";info.style.lineHeight="1.8";info.textContent="Login ID: "+c.login_id+"  |  Match ID: "+(c.match_id||"Not set")+"  |  Created: "+(c.created_at||"-")+"  |  Expiry: "+c.expires_at;el.append(head,info);
 const actions=document.createElement("div");actions.className="actions";
-btn("OPEN CLIENT PAGE","blue",()=>window.open("https://mukeshthakor.github.io/Murlidhar-Live-Ticker/login.html","_blank","noopener"));
 const btn=(label,cls,fn)=>{const b=document.createElement("button");b.textContent=label;b.className=cls;b.onclick=fn;actions.append(b)};
 if(c.match_id && String(c.match_id)!=="0"){btn("OPEN TICKER","blue",()=>{const u="https://mukeshthakor.github.io/Murlidhar-Live-Ticker/ticker.html?id="+encodeURIComponent(c.match_id);window.open(u,"_blank","noopener");});}else{btn("SET MATCH ID","blue",()=>{const m=prompt("આ Client માટે Match ID લખો:");if(!m)return;if(!/^\\d+$/.test(m)){alert("યોગ્ય Match ID લખો.");return}act(c.id,"match",{match_id:m});});}btn("Disable","danger",()=>act(c.id,"disable"));btn("Reactivate","good",()=>act(c.id,"reactivate"));btn("Mark Paid","good",()=>act(c.id,"payment",{payment_status:"paid"}));btn("Mark Unpaid","secondary",()=>act(c.id,"payment",{payment_status:"unpaid"}));
 const days=document.createElement("select");[1,2,7,15,30].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent="+"+n+" Days";days.append(o)});actions.append(days);btn("Extend","blue",()=>act(c.id,"extend",{days:Number(days.value)}));
