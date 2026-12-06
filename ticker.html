@@ -137,6 +137,43 @@ body.theme-crimson .center{padding:0 12px;}
 body.theme-crimson .pill{border:1px solid rgba(255,135,148,.38);border-radius:10px;}
 body.theme-crimson .ctop,body.theme-crimson .csub{border:1px solid rgba(255,135,148,.22);}
 
+/* MURLIDHAR CONTACT PROMO — green broadcast theme */
+body.theme-contact{
+  --bar-bg:linear-gradient(105deg,#052b1b 0%,#087443 52%,#031b12 100%);
+  --bar-shadow:0 8px 30px rgba(0,0,0,.58),0 0 0 1px rgba(66,230,154,.55);
+  --name:#ffffff; --sub:#b8f5d5; --strike:#f6d66b;
+  --sc-bg:#031b12; --sc-text:#ffffff; --sc-ov:#b8f5d5;
+  --ab-a-bg:#42e69a; --ab-a-text:#052719; --ab-a-inset:none;
+  --ab-b-bg:#f6d66b; --ab-b-text:#30250a; --ab-b-inset:none;
+  --strip-bg:rgba(66,230,154,.16); --strip-text:#eafff3;
+  --strip-chase-bg:rgba(246,214,107,.16); --strip-chase-text:#ffe89a;
+  --ball-bg:rgba(255,255,255,.13); --ball-text:#fff;
+  --ball-four:#20c77b; --ball-six:#e6bd42; --ball-wkt:#e64b5d;
+  --ball-dot:#b8f5d5; --logo-bd:rgba(66,230,154,.85);
+}
+body.theme-contact .players{padding:0 24px;gap:8px;}
+body.theme-contact .center{padding:0 12px;}
+body.theme-contact .pill{border:1px solid rgba(66,230,154,.4);border-radius:10px;}
+body.theme-contact .ctop,body.theme-contact .csub{border:1px solid rgba(66,230,154,.24);}
+#contactPromo{position:fixed;left:0;right:0;bottom:0;height:150px;z-index:50;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;
+  padding:12px 20px;box-sizing:border-box;text-align:center;color:#fff;
+  background:linear-gradient(105deg,#052b1b 0%,#087443 52%,#031b12 100%);
+  border:1px solid rgba(66,230,154,.8);border-radius:14px 14px 0 0;
+  box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 35px rgba(40,220,130,.28);
+  transform:translateY(160%);transition:transform .45s ease;pointer-events:none}
+#contactPromo.show{transform:translateY(0)}
+#contactPromo .promo-title{font-size:clamp(20px,3vw,34px);font-weight:900;letter-spacing:.5px;
+  text-shadow:0 2px 8px #001b0f;line-height:1.2}
+#contactPromo .promo-number{font-size:clamp(25px,4vw,42px);font-weight:950;letter-spacing:1.2px;
+  color:#ffe27a;text-shadow:0 2px 10px #001b0f;opacity:0;transform:translateX(90px);
+  transition:opacity .35s ease,transform .45s ease}
+#contactPromo.number .promo-title{display:none}
+#contactPromo.number .promo-number{opacity:1;transform:translateX(0)}
+body.contact-promo-active #bar{transform:translateY(160%)}
+body.contact-promo-active #customLabel{display:none}
+body.contact-promo-active #scorecard{display:none!important}
+
 /* MURLIDHAR 2023 BROADCAST GRAPHIC — transparent PNG background */
 body.theme-2023{
   --barH:150px;
@@ -341,6 +378,10 @@ body.theme-2023 .pill .sc .ov{font-size:var(--ov); color:#fff;
     <div class="players right" id="bowl"></div>
     <div class="logo" id="logoR"></div>
   </div>
+  <div id="contactPromo" aria-live="off">
+    <div class="promo-title">Murlidhar Score Live માટે સંપર્ક કરો</div>
+    <div class="promo-number">+91 953790 1739</div>
+  </div>
   <div id="scorecard"></div>
 
 <script>
@@ -376,6 +417,25 @@ body.theme-2023 .pill .sc .ov{font-size:var(--ov); color:#fff;
     return fetch(url, options);
   }
   document.body.classList.add("theme-"+theme);
+  var contactPromoTimer=null, contactPromoPhase=null;
+  function showContactPromo(){
+    if(theme!=="contact") return;
+    var promo=document.getElementById("contactPromo");
+    if(!promo) return;
+    clearTimeout(contactPromoPhase);
+    clearTimeout(contactPromoTimer);
+    document.body.classList.add("contact-promo-active");
+    promo.classList.remove("number");
+    promo.classList.add("show");
+    contactPromoPhase=setTimeout(function(){ promo.classList.add("number"); },2500);
+    contactPromoTimer=setTimeout(function(){
+      promo.classList.remove("show","number");
+      document.body.classList.remove("contact-promo-active");
+    },5000);
+  }
+  if(theme==="contact"){
+    setInterval(showContactPromo,300000);
+  }
 
   // ?provider=streamlabs|prism -> compact type + abbreviate long names
   var prov = (q.get("provider")||"").toLowerCase().replace(/[^a-z]/g,"");
