@@ -8,7 +8,7 @@ input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #385875;borde
 button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#f5c85e;color:#142238;font-weight:900;cursor:pointer}
 a{display:block;text-align:center;margin-top:15px;color:#9bc9f5}
 #msg{margin-top:14px;line-height:1.6;white-space:pre-wrap;font-size:14px}
-.credentials{padding:12px;margin-top:12px;border:1px solid #267b66;border-radius:10px;background:#0d302d;color:#c7ffe5;word-break:break-word}
+.credentials{padding:12px;margin-top:12px;border:1px solid #267b66;border-radius:10px;background:#0d302d;color:#c7ffe5;word-break:break-word}.wa-button{display:block;text-align:center;margin-top:12px;padding:13px;border-radius:10px;background:#25D366;color:#062b17;font-weight:900;text-decoration:none}
 </style></head><body><main class="panel">
 <h2>MURLIDHAR SCORE LIVE TICKER</h2><p>નવું એકાઉન્ટ બનાવવા માટે વિગતો ભરો. Registration પછી તરત Login કરી શકશો. Ticker Payment સક્રિય થયા પછી જ ખુલશે.</p>
 <input id="name" placeholder="તમારું નામ" maxlength="80">
@@ -25,7 +25,7 @@ if(!name||!/^\d{10}$/.test(mobile)||!prices[days]){$("msg").textContent="ના�
 $("submit").disabled=true;$("msg").textContent="Registration મોકલાઈ રહી છે...";
 try{const r=await fetch(API+"/client/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_name:name,mobile,plan_days:days,plan_amount:prices[days]})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"Registration નિષ્ફળ");
 $("msg").innerHTML="Registration સફળ થયું! હવે તરત Login કરી શકો છો. Ticker Payment પછી Admin દ્વારા ચાલુ થશે.";
-const box=document.createElement("div");box.className="credentials";box.textContent="Login ID (મોબાઇલ નંબર): "+mobile+"\nPassword: 123456\nહવે Login કરો. Ticker Payment પછી ચાલુ થશે."; $("msg").appendChild(box);
+const box=document.createElement("div");box.className="credentials";box.textContent="Login ID (મોબાઇલ નંબર): "+mobile+"\nPassword: 123456\nહવે Login કરો. Ticker Payment પછી ચાલુ થશે."; $("msg").appendChild(box);const wa=document.createElement("a");wa.className="wa-button";wa.href="https://wa.me/919537901739?text="+encodeURIComponent("નમસ્તે Murlidhar Live Studio, મેં Ticker માટે Registration કર્યું છે. મારું નામ: "+name+" અને મોબાઇલ નંબર: "+mobile+". મેં Payment કર્યું છે. Payment Screenshot મોકલું છું. કૃપા કરીને મારું Account સક્રિય કરો.");wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp પર Adminને Payment Screenshot મોકલો";$("msg").appendChild(wa);
 $("submit").textContent="REGISTRATION COMPLETE";
 }catch(e){$("msg").textContent=e.message;$("submit").disabled=false}};
 </script></body></html>
