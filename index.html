@@ -134,6 +134,34 @@ button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}b
  .action-buttons button{min-height:35px;padding:7px 6px}
 }
 
+
+/* Simple, clean control panel */
+.dashboard-intro{display:none!important}
+.section-ribbon{display:none!important}
+.card-heading .step{display:none!important}
+.card-heading{margin-bottom:10px!important}
+.card-heading small{display:none!important}
+.settings-card,.action-area{box-shadow:none!important;border-color:#29445f!important}
+.dashboard-header{padding-bottom:12px!important}
+.brand-copy h1{font-size:21px!important}
+.brand-copy p{font-size:12px!important}
+.action-area .card-heading{margin-bottom:10px!important}
+.note{font-size:11px!important}
+@media(min-width:701px){
+ .panel{row-gap:10px!important}
+ .settings-card,.action-area{padding:14px 16px!important}
+ .action-area{display:block!important}
+ .action-buttons{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:10px}
+}
+@media(max-width:600px){
+ .panel{padding:16px 12px!important}
+ .dashboard-header{gap:10px!important}
+ .brand-mark{width:42px!important;height:42px!important}
+ .brand-copy h1{font-size:18px!important}
+ .secure-pill{font-size:8px!important}
+ .settings-card,.action-area{padding:13px 12px!important}
+}
+
 </style>
 </head>
 <body>
