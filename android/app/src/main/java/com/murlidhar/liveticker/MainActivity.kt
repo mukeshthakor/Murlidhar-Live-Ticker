@@ -2,16 +2,14 @@ package com.murlidhar.liveticker
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.graphics.Color
-import android.view.Window
-import androidx.activity.ComponentActivity
+import android.app.Activity
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
     private lateinit var webView: WebView
     private val appUrl = "https://mukeshthakor.github.io/Murlidhar-Live-Ticker/login.html"
     private val appHost = "mukeshthakor.github.io"
