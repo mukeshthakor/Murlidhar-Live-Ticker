@@ -32,7 +32,7 @@ a{color:#93c5fd}
 <section class="panel hidden" id="createView">
 <button class="secondary" onclick="openAdminView('dashboardHome')">← Dashboard પર પાછા જાઓ</button>
 <h2>➕ નવો Client ઉમેરો</h2>
-<div class="formgrid"><input id="clientName" placeholder="Client Name"><input id="clientLogin" inputmode="numeric" placeholder="Mobile / Login ID"><input id="clientPassword" type="password" placeholder="New Password"><select id="duration"><option value="1">24 કલાક</option><option value="2">48 કલાક</option><option value="7">7 દિવસ</option><option value="15">15 દિવસ</option><option value="30">30 દિવસ</option></select><select id="payment"><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></div>
+<div class="formgrid"><input id="clientName" placeholder="Client Name"><input id="clientLogin" type="tel" inputmode="numeric" maxlength="10" placeholder="Client Mobile Number"><input id="clientPassword" type="text" value="123456" readonly aria-label="Initial password"><select id="duration"><option value="1">24 કલાક</option><option value="2">48 કલાક</option><option value="7">7 દિવસ</option><option value="15">15 દિવસ</option><option value="30">30 દિવસ</option></select><select id="payment"><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></div>
 <button id="createBtn">CREATE CLIENT</button><div class="msg" id="createMsg"></div><div id="newLink"></div>
 </section>
 <section class="panel hidden" id="listView">
@@ -71,7 +71,7 @@ async function loadRegistrations(){
    info.textContent="Plan: "+x.plan_days+" દિવસ | કિંમત: ₹"+x.plan_amount+" | સ્થિતિ: "+x.status+" | તારીખ: "+(x.created_at||"-");
    el.append(h,info);
    const actions=document.createElement("div");actions.className="actions";
-   const b1=document.createElement("button");b1.className="good";b1.textContent="ACCEPT — Free Demo ચાલુ કરો";b1.onclick=()=>reviewRegistration(x.id,"accept");
+   const b1=document.createElement("button");b1.className="good";b1.textContent="ACCEPT — મંજૂર કરો";b1.onclick=()=>reviewRegistration(x.id,"accept");
    const b2=document.createElement("button");b2.className="danger";b2.textContent="REJECT";b2.onclick=()=>reviewRegistration(x.id,"reject");
    actions.append(b1,b2);el.append(actions);box.append(el);
   }
@@ -79,7 +79,7 @@ async function loadRegistrations(){
  }catch(e){$("registrationMsg").textContent=e.message}
 }
 async function reviewRegistration(id,action){
- const msg=action==="accept"?"આ Registration મંજૂર કરીને Free Demo ચાલુ કરવો છે?":"આ Registration Reject કરવી છે?";
+ const msg=action==="accept"?"આ Registration મંજૂર કરવી છે? Login ID મોબાઇલ નંબર અને Password 123456 રહેશે.":"આ Registration Reject કરવી છે?";
  if(!confirm(msg))return;
  try{await api("/admin/registration/action","POST",{id,action});await loadRegistrations()}
  catch(e){alert(e.message)}
