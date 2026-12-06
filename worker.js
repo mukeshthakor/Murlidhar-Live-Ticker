@@ -128,14 +128,14 @@ export default {
 
    if(path==="/admin/clients"&&method==="POST"){
     const denied=await requireAdmin(request,env);if(denied)return denied;
-    const data=await body(request),clientName=String(data.client_name||"").trim(),loginId=String(data.login_id||"").replace(/\D/g,""),password="123456",matchId=String(data.match_id||"0").trim(),mode=data.mode==="tournament"?"tournament":"single",tournamentId=String(data.tournament_id||"").trim(),duration=Number(data.duration_days||1),payment=data.payment_status==="paid"?"paid":"unpaid";
+    const data=await body(request),clientName=String(data.client_name||"").trim(),loginId=String(data.login_id||"").replace(/\D/g,""),password="123456",matchId=String(data.match_id||"0").trim(),mode=data.mode==="tournament"?"tournament":"single",tournamentId=String(data.tournament_id||"").trim(),duration=Number(data.duration_days||1),payment=data.payment_status==="paid"?"paid":"unpaid",accessLevel=payment==="paid"?"full":"locked";
     if(!clientName||!/^\d{10}$/.test(loginId))return json({error:"નામ અને 10 અંકનો મોબાઇલ નંબર જરૂરી છે."},400,request);
     if(mode==="single"&&!/^\d+$/.test(matchId))return json({error:"Match ID numeric હોવો જોઈએ."},400,request);
     if(mode==="tournament"&&!/^\d+$/.test(tournamentId))return json({error:"Tournament ID numeric હોવો જોઈએ."},400,request);
     if(![1,2,7,15,30].includes(duration))return json({error:"Invalid duration"},400,request);
     const accessHash=await sha256(randomToken(24)),passHash=await passwordHash(password);
-    try{await env.DB.prepare(`INSERT INTO clients(client_name,login_id,password_hash,match_id,link_token_hash,status,payment_status,expires_at,mode,tournament_id)
-     VALUES(?,?,?,?,?,'active',?,?,?,?)`).bind(clientName,loginId,passHash,matchId,accessHash,payment,futureISO(duration),mode,tournamentId).run()}
+    try{await env.DB.prepare(`INSERT INTO clients(client_name,login_id,password_hash,match_id,link_token_hash,status,payment_status,expires_at,mode,tournament_id,access_level,plan_days,plan_amount)
+     VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,?)`).bind(clientName,loginId,passHash,matchId,accessHash,payment,payment==="paid"?futureISO(duration):futureISO(3650),mode,tournamentId,accessLevel,duration,PLANS[duration]).run()}
     catch(e){return json({error:"આ Login ID પહેલેથી વપરાયેલ છે અથવા Database Error છે."},400,request)}
     return json({success:true,login_link:"https://mukeshthakor.github.io/Murlidhar-Live-Ticker/login.html"},200,request);
    }
