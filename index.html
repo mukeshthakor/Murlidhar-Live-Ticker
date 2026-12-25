@@ -82,6 +82,19 @@ button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}b
 #open{background:linear-gradient(110deg,#22c7c5,#149aaf);color:#06232d}.secondary{background:#294967;color:#edf7ff;border:1px solid #456783}.logout{background:linear-gradient(110deg,#91384a,#702b40);color:#fff;border:1px solid #b95668}
 #url{display:block;max-height:110px;overflow:auto;margin-top:13px;padding:13px;border:1px solid #315b55;border-radius:10px;background:#091b20;color:#91edc0;font-size:11px;line-height:1.55}
 #status{padding:10px 12px;border-radius:9px;background:#0d1c2d;color:#a9c1d8;font-size:12px;text-align:left}
+.tournament-box{margin-top:15px;padding:14px;border:1px solid #d8e2ee;border-radius:12px;background:#f8fafc}
+.tournament-box>button{width:100%;margin-top:9px}
+.match-list{display:grid;gap:9px;margin-top:12px}
+.tournament-match{padding:12px;border:1px solid #dbe4ef;border-radius:10px;background:#fff;color:#172033}
+.tournament-match strong{display:block;font-size:14px;line-height:1.4}
+.tournament-match small{display:block;margin-top:5px;color:#64748b;font-size:11px;line-height:1.5}
+.tournament-match .generate-match{width:100%;margin-top:10px;min-height:38px}
+.generated-link{margin-top:9px;padding:9px;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.generated-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.generated-actions button,.generated-actions a{display:flex;align-items:center;justify-content:center;min-height:36px;padding:8px;border-radius:8px;background:#e2e8f0;color:#172033;font-size:10px;font-weight:800;text-decoration:none}
+.generated-actions a{background:#0d9488;color:white}
+@media(min-width:701px){.tournament-box{padding:10px;margin-top:10px}.tournament-match{padding:9px}.tournament-match strong{font-size:12px}.tournament-match small{font-size:10px}}
+@media(max-width:600px){.tournament-box{padding:11px}}
 .note{padding-top:16px;border-top:1px solid #ffffff14;color:#839bb4;line-height:1.7}
 @media(max-width:600px){body{padding:12px 9px}.panel{padding:17px 13px;border-radius:17px}.brand-mark{width:45px;height:45px;border-radius:12px}.brand-copy h1{font-size:19px}.eyebrow{font-size:9px;letter-spacing:1.3px}.secure-pill{font-size:8px;padding:7px}.dashboard-intro{padding:12px}.dashboard-intro small{font-size:11px}.settings-card,.action-area{padding:14px 12px}.action-buttons{grid-template-columns:1fr 1fr;gap:8px}.action-buttons button{font-size:10px;padding:10px 6px}}
 @media(max-width:360px){.secure-pill{display:none}.action-buttons{grid-template-columns:1fr}}
@@ -199,6 +212,12 @@ input,select{background:#f8fafc!important;color:#172033!important;border-color:#
 <label>Match ID</label>
 <input id="id" type="text" inputmode="numeric" placeholder="અહીં Match ID લખો">
 </div>
+<div class="tournament-box">
+<label for="tournamentId">Tournament ID નાખો</label>
+<input id="tournamentId" type="text" inputmode="numeric" placeholder="અહીં Tournament ID લખો">
+<button id="loadUpcoming" type="button" class="secondary">UPCOMING MATCHES શોધો</button>
+<div id="matchList" aria-live="polite"></div>
+</div>
 <div class="section-ribbon" role="heading" aria-level="3">Ticker Design પસંદ કરો</div>
 <select id="theme" aria-label="Ticker Theme" class="theme-dropdown">
 <option value="classic">Classic - White Broadcast</option>
@@ -245,6 +264,8 @@ const token=sessionStorage.getItem("murlidhar_client_token");
 if(!token){location.replace("./login.html");return;}
 const headers={"Content-Type":"application/json","Authorization":"Bearer "+token};
 const idInput=document.getElementById("id");
+const tournamentInput=document.getElementById("tournamentId");
+const matchList=document.getElementById("matchList");
 const theme=document.getElementById("theme");
 const bg=document.getElementById("bg");
 const bgRow=document.getElementById("bgRow");
@@ -289,6 +310,7 @@ async function loadClient(){
   if(!r.ok||!d.success)throw new Error(d.error||"Login ફરી કરો");
   savedMatchId=String(d.match_id||"");
   idInput.value=savedMatchId==="0"?"":savedMatchId;
+  tournamentInput.value=String(d.tournament_id||"");
   document.getElementById("welcome").textContent="Welcome, "+d.client_name;
   if(d.access_level!=="full"){
    const panel=document.querySelector(".panel");
@@ -322,6 +344,62 @@ async function loadClient(){
   if(/Login expired/i.test(e.message))location.replace("./login.html");
  }
 }
+function matchValue(m,...keys){for(const key of keys){const value=m?.[key];if(value!==undefined&&value!==null&&String(value).trim()!=="")return String(value)}return ""}
+function buildMatchTickerLink(matchId){
+ let u="ticker.html?id="+encodeURIComponent(matchId);
+ if(theme.value!=="classic")u+="&theme="+encodeURIComponent(theme.value);
+ if(theme.value==="dark")u+="&bg="+encodeURIComponent(bg.value.replace("#",""));
+ if(customText.value.trim())u+="&label="+encodeURIComponent(customText.value.trim())+"&labelpos="+encodeURIComponent(customPosition.value);
+ u+="&session="+encodeURIComponent(token);
+ return new URL(u,location.href).href;
+}
+async function generateMatchTicker(match,button,linkArea){
+ const matchId=matchValue(match,"id","matchId","match_id","matchID");
+ if(!/^\\d+$/.test(matchId)){status.textContent="આ મેચનો Match ID મળ્યો નથી.";return;}
+ button.disabled=true;button.textContent="લિંક બની રહી છે...";
+ try{
+  const r=await fetch(WORKER+"/client/ticker-link",{method:"POST",headers,body:JSON.stringify({match_id:matchId})});
+  const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"Ticker link બનાવી શકાઈ નથી.");
+  const link=buildMatchTickerLink(matchId);
+  linkArea.replaceChildren();
+  const url=document.createElement("div");url.className="generated-link";url.textContent=link;
+  const actions=document.createElement("div");actions.className="generated-actions";
+  const copy=document.createElement("button");copy.type="button";copy.textContent="COPY LINK";
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(link);copy.textContent="COPIED"}catch{url.textContent=link;status.textContent="લિંક ઉપર દેખાય છે; તેને Copy કરો."}};
+  const open=document.createElement("a");open.href=link;open.target="_blank";open.rel="noopener";open.textContent="OPEN TICKER";
+  actions.append(copy,open);linkArea.append(url,actions);
+  button.textContent="TICKER LINK READY";
+  status.textContent="આ મેચની અલગ Ticker Link તૈયાર છે.";
+ }catch(e){button.disabled=false;button.textContent="GENERATE TICKER";status.textContent=e.message}
+}
+document.getElementById("loadUpcoming").onclick=async()=>{
+ const tournamentId=tournamentInput.value.trim();
+ if(!/^\\d+$/.test(tournamentId)||tournamentId==="0"){status.textContent="યોગ્ય Numeric Tournament ID લખો.";return;}
+ const loadButton=document.getElementById("loadUpcoming");
+ loadButton.disabled=true;loadButton.textContent="મેચ શોધાઈ રહી છે...";
+ matchList.replaceChildren();status.textContent="Tournamentની Upcoming Matches લોડ થઈ રહી છે...";
+ try{
+  const save=await fetch(WORKER+"/client/settings",{method:"POST",headers,body:JSON.stringify({mode:"tournament",tournament_id:tournamentId})});
+  const saved=await save.json();if(!save.ok||!saved.success)throw new Error(saved.error||"Tournament ID સેવ થઈ શકી નથી.");
+  const r=await fetch(WORKER+"/client/tournament-matches?tournament_id="+encodeURIComponent(tournamentId)+"&type=u",{headers});
+  const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"Upcoming Matches લોડ થઈ શકી નથી.");
+  const matches=Array.isArray(d.matches)?d.matches:[];
+  if(!matches.length){matchList.textContent="હાલ આ Tournamentમાં Upcoming Matches મળી નથી.";status.textContent="મેચ યાદી તપાસી પૂર્ણ થઈ.";return;}
+  const list=document.createElement("div");list.className="match-list";
+  matches.forEach(match=>{
+   const card=document.createElement("div");card.className="tournament-match";
+   const t1=matchValue(match,"team1","team1Name","team1_name"),t2=matchValue(match,"team2","team2Name","team2_name");
+   const title=document.createElement("strong");title.textContent=(t1||"Team 1")+"  VS  "+(t2||"Team 2");
+   const info=document.createElement("small");info.textContent=[matchValue(match,"date","matchDate","match_date"),matchValue(match,"time","matchTime","match_time"),matchValue(match,"ground","groundName","ground_name"),matchValue(match,"matchName","match_name")].filter(Boolean).join(" • ")||("Match ID: "+matchValue(match,"id","matchId","match_id"));
+   const button=document.createElement("button");button.type="button";button.className="generate-match";button.textContent="GENERATE TICKER";
+   const linkArea=document.createElement("div");button.onclick=()=>generateMatchTicker(match,button,linkArea);
+   card.append(title,info,button,linkArea);list.appendChild(card);
+  });
+  matchList.appendChild(list);status.textContent=matches.length+" Upcoming Matches મળી. દરેક મેચની પોતાની Ticker Link બનાવી શકો છો.";
+ }catch(e){status.textContent=e.message}
+ finally{loadButton.disabled=false;loadButton.textContent="UPCOMING MATCHES શોધો"}
+};
+tournamentInput.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("loadUpcoming").click()});
 document.getElementById("save").onclick=async()=>{
  const match_id=idInput.value.trim();
  const tournament_id="";
