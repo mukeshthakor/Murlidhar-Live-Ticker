@@ -59,6 +59,10 @@ async function ensureRegistrationTable(env){
  for(const row of (legacy.results||[]))await env.DB.prepare("UPDATE registration_requests SET password_hash=? WHERE id=?").bind(defaultHash,row.id).run();
 }
 async function ensureAdminTable(env){await env.DB.prepare(`CREATE TABLE IF NOT EXISTS admin_sessions(id INTEGER PRIMARY KEY AUTOINCREMENT,token_hash TEXT NOT NULL UNIQUE,expires_at TEXT NOT NULL)`).run()}
+async function ensureClientMatchAccessTable(env){await env.DB.prepare(`CREATE TABLE IF NOT EXISTS client_match_access(id INTEGER PRIMARY KEY AUTOINCREMENT,client_id INTEGER NOT NULL,match_id TEXT NOT NULL,tournament_id TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(client_id,match_id))`).run()}
+function listFromTournamentPayload(payload){const options=[payload?.matches?.data,payload?.matches,payload?.data?.matches?.data,payload?.data?.matches,payload?.data];for(const item of options)if(Array.isArray(item))return item;return []}
+function normalizeTournamentMatch(m){return {id:String(m?.id??m?.matchId??m?.match_id??m?.matchID??""),team1:String(m?.team1Name??m?.team1_name??m?.team1?.name??m?.team1??""),team2:String(m?.team2Name??m?.team2_name??m?.team2?.name??m?.team2??""),date:String(m?.matchDate??m?.match_date??m?.date??""),time:String(m?.matchTime??m?.match_time??m?.time??""),ground:String(m?.groundName??m?.ground_name??m?.ground??""),matchName:String(m?.matchName??m?.match_name??"")}}
+async function fetchTournamentMatches(tournamentId,type,env){const endpoint=`https://api.cricheroes.in/api/v1/match/get-tournament-matches/${encodeURIComponent(tournamentId)}/${type}?page=1`;const response=await upstream(endpoint,env);const raw=await response.text();if(!response.ok)throw new Error(`CricHeroes API error ${response.status}: ${raw.slice(0,180)}`);let payload;try{payload=JSON.parse(raw)}catch{throw new Error("CricHeroes તરફથી માન્ય JSON જવાબ મળ્યો નથી.")};if(payload?.status===false)throw new Error(payload?.message||payload?.error?.message||"CricHeroes APIએ મેચ યાદી આપી નથી.");return listFromTournamentPayload(payload).map(normalizeTournamentMatch).filter(m=>/^\\d+$/.test(m.id))}
 async function adminOK(request,env){
  const token=bearer(request);if(!token)return false;await ensureAdminTable(env);
  const row=await env.DB.prepare("SELECT id FROM admin_sessions WHERE token_hash=? AND expires_at>?").bind(await sha256(token),nowISO()).first();return !!row;
@@ -86,7 +90,7 @@ export default {
   const url=new URL(request.url),path=url.pathname.replace(/\/+$/,"")||"/",method=request.method;
   if(method==="OPTIONS")return new Response(null,{status:204,headers:cors(request)});
   try{
-   await ensureClientSchema(env);await ensureRegistrationTable(env);
+   await ensureClientSchema(env);await ensureRegistrationTable(env);await ensureClientMatchAccessTable(env);
 
    if(path==="/admin/login"&&method==="POST"){
     const data=await body(request);if(!env.ADMIN_PASSWORD)return json({error:"ADMIN_PASSWORD secret missing"},500,request);
@@ -211,6 +215,31 @@ export default {
     return json({success:true,token,client_id:client.id,client_name:client.client_name,match_id:client.match_id,mode:client.mode||"single",tournament_id:client.tournament_id||"",access_level:client.access_level||"full"},200,request);
    }
 
+   if(path==="/client/tournament-matches"&&method==="GET"){
+    const client=await clientBySession(request,env);if(!client)return json({error:"Login expired. ફરી Login કરો."},401,request);
+    if(client.access_level!=="full")return json({error:"Payment સક્રિય થયા પછી Tournament Matches જોઈ શકશો."},403,request);
+    const tournamentId=String(url.searchParams.get("tournament_id")||"").trim(),type=String(url.searchParams.get("type")||"u");
+    if(!/^\\d+$/.test(tournamentId)||tournamentId==="0")return json({error:"યોગ્ય Numeric Tournament ID લખો."},400,request);
+    if(!["l","u","p"].includes(type))return json({error:"Invalid match type"},400,request);
+    if(String(client.tournament_id||"")!==tournamentId)return json({error:"પહેલા આ Tournament ID Save કરો."},403,request);
+    const matches=await fetchTournamentMatches(tournamentId,type,env);
+    return json({success:true,tournament_id:tournamentId,type,matches},200,request);
+   }
+
+   if(path==="/client/ticker-link"&&method==="POST"){
+    const client=await clientBySession(request,env);if(!client)return json({error:"Login expired. ફરી Login કરો."},401,request);
+    if(client.access_level!=="full")return json({error:"Payment સક્રિય થયા પછી Ticker બનાવી શકશો."},403,request);
+    const data=await body(request),matchId=String(data.match_id||"").trim(),tournamentId=String(client.tournament_id||"");
+    if(client.mode!=="tournament"||!/^\\d+$/.test(tournamentId)||tournamentId==="0")return json({error:"પહેલા Tournament ID Save કરો."},400,request);
+    if(!/^\\d+$/.test(matchId)||matchId==="0")return json({error:"યોગ્ય Match ID નથી."},400,request);
+    let found=false;
+    for(const type of ["u","l","p"]){const matches=await fetchTournamentMatches(tournamentId,type,env);if(matches.some(m=>m.id===matchId)){found=true;break;}}
+    if(!found)return json({error:"આ Match ID આપેલા Tournamentમાં મળી નથી. યાદી ફરી લોડ કરો."},404,request);
+    await env.DB.prepare("INSERT INTO client_match_access(client_id,match_id,tournament_id,created_at) VALUES(?,?,?,?) ON CONFLICT(client_id,match_id) DO UPDATE SET tournament_id=excluded.tournament_id,created_at=excluded.created_at").bind(client.id,matchId,tournamentId,nowISO()).run();
+    await env.DB.prepare("UPDATE clients SET mode='tournament',match_id=? WHERE id=?").bind(matchId,client.id).run();
+    return json({success:true,match_id:matchId,tournament_id:tournamentId},200,request);
+   }
+
    if(path==="/client/settings"&&method==="POST"){
     const client=await clientBySession(request,env);if(!client)return json({error:"Login expired. ફરી Login કરો."},401,request);
     if(client.access_level!=="full")return json({error:"તમારું Payment હજી Admin દ્વારા સક્રિય થયું નથી."},403,request);
@@ -246,7 +275,7 @@ export default {
    if(privateClient){
     if(privateClient.access_level!=="full")return json({error:"CricHeroes Score માટે Admin પાસેથી Payment સક્રિય કરાવો."},403,request);
     const requestedId=path.match(/^\/(\d+)$/)?.[1]||path.match(/^\/sc\/(\d+)$/)?.[1]||path.match(/^\/cm\/(\d+)$/)?.[1]||url.searchParams.get("id");
-    if(requestedId&&String(requestedId)!==String(privateClient.match_id))return json({error:"આ Match ID તમારા Account માટે માન્ય નથી."},403,request);
+    if(requestedId&&String(requestedId)!==String(privateClient.match_id)){const linked=privateClient.mode==="tournament"?await env.DB.prepare("SELECT id FROM client_match_access WHERE client_id=? AND match_id=? AND tournament_id=? LIMIT 1").bind(privateClient.id,String(requestedId),String(privateClient.tournament_id||"")).first():null;if(!linked)return json({error:"આ Match ID તમારા Account માટે માન્ય નથી."},403,request);}
    }
    const miniMatch=path.match(/^\/(\d+)$/);if(miniMatch&&method==="GET")return await upstream(API+encodeURIComponent(miniMatch[1]),env);
    const scoreMatch=path.match(/^\/sc\/(\d+)$/);if(scoreMatch&&method==="GET")return await upstream(SCORECARD+encodeURIComponent(scoreMatch[1]),env);
