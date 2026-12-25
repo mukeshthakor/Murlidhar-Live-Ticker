@@ -218,9 +218,9 @@ export default {
    if(path==="/client/tournament-matches"&&method==="GET"){
     const client=await clientBySession(request,env);if(!client)return json({error:"Login expired. ફરી Login કરો."},401,request);
     if(client.access_level!=="full")return json({error:"Payment સક્રિય થયા પછી Tournament Matches જોઈ શકશો."},403,request);
-    const tournamentId=String(url.searchParams.get("tournament_id")||"").trim(),type=String(url.searchParams.get("type")||"u");
+    const tournamentId=String(url.searchParams.get("tournament_id")||"").trim(),type=String(url.searchParams.get("type")||"f");
     if(!/^\\d+$/.test(tournamentId)||tournamentId==="0")return json({error:"યોગ્ય Numeric Tournament ID લખો."},400,request);
-    if(!["l","u","p"].includes(type))return json({error:"Invalid match type"},400,request);
+    if(!["l","f","p"].includes(type))return json({error:"Invalid match type"},400,request);
     if(String(client.tournament_id||"")!==tournamentId)return json({error:"પહેલા આ Tournament ID Save કરો."},403,request);
     const matches=await fetchTournamentMatches(tournamentId,type,env);
     return json({success:true,tournament_id:tournamentId,type,matches},200,request);
@@ -233,7 +233,7 @@ export default {
     if(client.mode!=="tournament"||!/^\\d+$/.test(tournamentId)||tournamentId==="0")return json({error:"પહેલા Tournament ID Save કરો."},400,request);
     if(!/^\\d+$/.test(matchId)||matchId==="0")return json({error:"યોગ્ય Match ID નથી."},400,request);
     let found=false;
-    for(const type of ["u","l","p"]){const matches=await fetchTournamentMatches(tournamentId,type,env);if(matches.some(m=>m.id===matchId)){found=true;break;}}
+    for(const type of ["f","l","p"]){const matches=await fetchTournamentMatches(tournamentId,type,env);if(matches.some(m=>m.id===matchId)){found=true;break;}}
     if(!found)return json({error:"આ Match ID આપેલા Tournamentમાં મળી નથી. યાદી ફરી લોડ કરો."},404,request);
     await env.DB.prepare("INSERT INTO client_match_access(client_id,match_id,tournament_id,created_at) VALUES(?,?,?,?) ON CONFLICT(client_id,match_id) DO UPDATE SET tournament_id=excluded.tournament_id,created_at=excluded.created_at").bind(client.id,matchId,tournamentId,nowISO()).run();
     await env.DB.prepare("UPDATE clients SET mode='tournament',match_id=? WHERE id=?").bind(matchId,client.id).run();
