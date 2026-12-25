@@ -381,7 +381,7 @@ document.getElementById("loadUpcoming").onclick=async()=>{
  try{
   const save=await fetch(WORKER+"/client/settings",{method:"POST",headers,body:JSON.stringify({mode:"tournament",tournament_id:tournamentId})});
   const saved=await save.json();if(!save.ok||!saved.success)throw new Error(saved.error||"Tournament ID સેવ થઈ શકી નથી.");
-  const r=await fetch(WORKER+"/client/tournament-matches?tournament_id="+encodeURIComponent(tournamentId)+"&type=u",{headers});
+  const r=await fetch(WORKER+"/client/tournament-matches?tournament_id="+encodeURIComponent(tournamentId)+"&type=f",{headers});
   const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"Upcoming Matches લોડ થઈ શકી નથી.");
   const matches=Array.isArray(d.matches)?d.matches:[];
   if(!matches.length){matchList.textContent="હાલ આ Tournamentમાં Upcoming Matches મળી નથી.";status.textContent="મેચ યાદી તપાસી પૂર્ણ થઈ.";return;}
